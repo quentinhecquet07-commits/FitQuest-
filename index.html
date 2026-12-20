@@ -97,6 +97,26 @@
         </div>
       </div>
 
+      <!-- Tuile Séance du jour (avec interrupteur En forme / Light) -->
+      <div id="dash-today-card" class="rounded-3xl p-4 bg-slate-900 border border-emerald-500/30 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] uppercase tracking-wider font-extrabold text-emerald-400">Séance du jour</span>
+            <p class="text-[10px] text-slate-400 font-semibold" id="dash-today-day">—</p>
+          </div>
+          <!-- Interrupteur (slider) En forme / Light -->
+          <div class="flex items-center gap-2 text-[10px] font-extrabold">
+            <span id="label-mode-light" class="text-slate-500 transition-colors">Light</span>
+            <label class="relative inline-flex items-center cursor-pointer" title="Basculer entre version En forme et version Light">
+              <input type="checkbox" id="toggle-today-mode" class="sr-only peer" checked />
+              <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+            <span id="label-mode-fit" class="text-emerald-400 transition-colors">En forme</span>
+          </div>
+        </div>
+        <div id="dash-today-content" class="space-y-2"></div>
+      </div>
+
       <!-- Tuile Boss Actif (aperçu rapide) -->
       <div id="dash-boss-card" class="rounded-3xl p-4 bg-slate-900 border border-rose-500/30 space-y-2">
         <div class="flex items-center justify-between">
@@ -129,6 +149,13 @@
           </button>
         </div>
 
+        <!-- Sélecteur de vue (Semaine / Mois / Objectif) -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-950 border border-slate-800 text-[11px] font-extrabold">
+          <button type="button" data-plan-view="week" class="plan-view-btn py-1.5 rounded-xl bg-emerald-500 text-slate-950">Semaine</button>
+          <button type="button" data-plan-view="month" class="plan-view-btn py-1.5 rounded-xl text-slate-400">Mois</button>
+          <button type="button" data-plan-view="goal" class="plan-view-btn py-1.5 rounded-xl text-slate-400">Objectif</button>
+        </div>
+
         <!-- Générateur adaptatif -->
         <div id="gen-panel" class="hidden rounded-2xl p-3 bg-slate-950/70 border border-slate-800 space-y-2.5">
           <div class="grid grid-cols-2 gap-2">
@@ -151,6 +178,25 @@
               </select>
             </div>
           </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Méthode scientifique</label>
+              <select id="gen-method" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs font-semibold">
+                <option value="polarized" selected>Polarisé 80/20 (consensus)</option>
+                <option value="pyramidal">Pyramidal (Z2 + Tempo)</option>
+                <option value="sweetspot">Sweet Spot / Seuil</option>
+                <option value="deload">Décharge / Récupération</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Focus Renfo</label>
+              <select id="gen-strength-focus" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs font-semibold">
+                <option value="prevention" selected>Prévention blessures</option>
+                <option value="force">Force maximale</option>
+                <option value="power">Explosivité / Vélocité</option>
+              </select>
+            </div>
+          </div>
           <div class="flex items-center justify-between gap-2">
             <select id="gen-days" class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs font-semibold">
               <option value="3">3 séances / semaine</option>
@@ -164,6 +210,74 @@
         </div>
 
         <div id="program-list" class="space-y-2"></div>
+
+        <!-- Vue Semaine : tuiles déplaçables dans les cases des jours -->
+        <div id="plan-view-week" class="space-y-2">
+          <p class="text-[10px] text-slate-400 font-semibold">Glisse-dépose une séance dans un autre jour pour la déplacer.</p>
+          <div id="plan-week-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- Vue Mois : calendrier -->
+        <div id="plan-view-month" class="hidden space-y-2">
+          <div class="flex items-center justify-between text-xs font-extrabold">
+            <span id="plan-month-label" class="capitalize"></span>
+            <div class="flex items-center gap-2 text-[10px] font-semibold">
+              <span class="inline-flex items-center gap-1 text-emerald-400">
+                <span class="w-2.5 h-2.5 rounded-full border-2 border-emerald-400 inline-block"></span>
+                Fait
+              </span>
+              <span class="inline-flex items-center gap-1 text-violet-400">
+                <span class="w-2.5 h-2.5 rounded-full border-2 border-violet-400 inline-block"></span>
+                Prévu
+              </span>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[9px] font-extrabold text-slate-500">
+            <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
+          </div>
+          <div id="plan-month-grid" class="grid grid-cols-7 gap-1"></div>
+        </div>
+
+        <!-- Vue Objectif : histogramme jusqu'au Boss -->
+        <div id="plan-view-goal" class="hidden space-y-3">
+          <div class="flex items-center justify-between text-[10px] font-bold">
+            <span class="text-slate-300">Charge hebdo jusqu'à l'objectif</span>
+            <div class="flex items-center gap-2">
+              <span class="text-sky-400">■ Endurance</span>
+              <span class="text-rose-400">■ Seuil</span>
+              <span class="text-emerald-400">■ Renfo</span>
+            </div>
+          </div>
+          <div id="plan-goal-chart" class="rounded-2xl p-3 bg-slate-950/70 border border-slate-800 space-y-3"></div>
+        </div>
+
+        <!-- Briefing IA & Import de plan -->
+        <div class="rounded-2xl p-3.5 bg-slate-950/70 border border-indigo-500/30 space-y-2.5 mt-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-indigo-300">🤖 Préparer un plan avec l'IA</h3>
+            <span class="text-[10px] text-slate-400 font-semibold">Brief → JSON</span>
+          </div>
+          <textarea id="ai-plan-goals" rows="2" placeholder="Décris ton objectif, tes contraintes, ton ressenti..." class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-semibold"></textarea>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <input id="ai-plan-duration" type="text" placeholder="Durée (ex: 6 semaines)" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 font-semibold" />
+            <input id="ai-plan-freq" type="text" placeholder="Fréquence (ex: 4x/sem)" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 font-semibold" />
+          </div>
+          <input id="ai-plan-sports" type="text" placeholder="Sports souhaités (ex: Vélo, Renfo, Course)" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs font-semibold" />
+          <div class="flex gap-2">
+            <button type="button" id="btn-copy-ai-brief" class="flex-1 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-[11px] font-extrabold">
+              📋 Copier le brief pour l'IA
+            </button>
+            <button type="button" id="btn-toggle-import-plan" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-bold">
+              Importer JSON
+            </button>
+          </div>
+          <div id="ai-import-panel" class="hidden space-y-2 pt-1">
+            <textarea id="ai-plan-json" rows="3" placeholder='Colle ici le tableau JSON renvoyé par l&#39;IA : [{"day":"Mardi","title":"...","type":"renfo","duration":40,"intensity":1.2}]' class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-[11px] font-mono"></textarea>
+            <button type="button" id="btn-apply-ai-json" class="w-full py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black">
+              Charger ce plan dans l'appli
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -222,8 +336,11 @@
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-sm font-black">Historique</h2>
           <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-sync-strava" class="px-2.5 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 text-[10px] font-extrabold">
+              Sync Strava
+            </button>
             <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-orange-500/20 border border-orange-500/40 text-orange-300 text-[10px] font-extrabold">
-              CSV Strava
+              CSV
               <input id="strava-csv-input" type="file" accept=".csv,text/csv" class="hidden" />
             </label>
             <button type="button" id="btn-sample-csv" class="px-2 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[10px] font-bold">
@@ -235,14 +352,31 @@
       </div>
     </section>
 
+    <!-- ONGLET 6 : COLLECTION / BESTIAIRE -->
+    <section id="tab-collection" class="hidden space-y-3">
+      <div class="rounded-3xl p-4 bg-slate-900 border border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-black">Collection &amp; Bestiaire</h2>
+            <p class="text-[11px] text-slate-400">Inspiré des 150 premiers Pokémon • Capture à chaque séance</p>
+          </div>
+          <span id="coll-progress" class="px-2.5 py-1 rounded-xl bg-indigo-500/20 text-indigo-300 text-[11px] font-extrabold">0/0</span>
+        </div>
+        <div id="coll-bonuses" class="grid grid-cols-3 gap-2 text-center text-[10px] font-bold"></div>
+        <div id="coll-filters" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+        <div id="coll-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Navigation basse -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-slate-950/90 backdrop-blur-md border-t border-slate-800">
-    <div class="max-w-lg mx-auto grid grid-cols-5 px-2 py-2 gap-1 text-[10px] font-bold">
+    <div class="max-w-lg mx-auto grid grid-cols-6 px-1.5 py-2 gap-0.5 text-[9px] font-bold">
       <button type="button" data-tab="dashboard" class="nav-btn py-1.5 rounded-xl text-emerald-400 bg-emerald-500/10">🏠<div class="mt-0.5">Accueil</div></button>
       <button type="button" data-tab="program" class="nav-btn py-1.5 rounded-xl text-slate-400">📅<div class="mt-0.5">Plan</div></button>
       <button type="button" data-tab="character" class="nav-btn py-1.5 rounded-xl text-slate-400">🛡️<div class="mt-0.5">Perso</div></button>
+      <button type="button" data-tab="collection" class="nav-btn py-1.5 rounded-xl text-slate-400">👾<div class="mt-0.5">Bestiaire</div></button>
       <button type="button" data-tab="shop" class="nav-btn py-1.5 rounded-xl text-slate-400">🎁<div class="mt-0.5">Boutique</div></button>
       <button type="button" data-tab="history" class="nav-btn py-1.5 rounded-xl text-slate-400">📜<div class="mt-0.5">Log</div></button>
     </div>
@@ -302,7 +436,7 @@
 
   <!-- MODALE PARAMÈTRES -->
   <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-700 p-5 space-y-4">
+    <div class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-700 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-black">Règles &amp; Paramètres</h3>
         <button type="button" data-close-modal="modal-settings" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
@@ -325,9 +459,34 @@
           <input id="set-inactivity-penalty" type="number" min="0" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 font-semibold" />
         </div>
       </div>
+
+      <!-- Authentification API Strava -->
+      <div class="rounded-2xl p-3 bg-slate-950/70 border border-orange-500/30 space-y-2 text-xs">
+        <div class="font-extrabold text-orange-400">🟠 Authentification API Strava</div>
+        <p class="text-[10px] text-slate-400">Renseigne soit un Access Token direct, soit Client ID + Secret + Refresh Token.</p>
+        <input id="set-strava-access" type="password" placeholder="Access Token (optionnel)" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 font-semibold" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="set-strava-client-id" type="text" placeholder="Client ID" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 font-semibold" />
+          <input id="set-strava-client-secret" type="password" placeholder="Client Secret" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 font-semibold" />
+        </div>
+        <input id="set-strava-refresh" type="password" placeholder="Refresh Token" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 font-semibold" />
+      </div>
+
       <div class="flex gap-2">
         <button type="button" id="btn-save-settings" class="flex-1 py-2.5 rounded-2xl bg-emerald-500 text-slate-950 text-xs font-black">Enregistrer</button>
         <button type="button" id="btn-reset-app" class="px-3 py-2.5 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold">Réinitialiser</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE CONFIRMATION RESET -->
+  <div id="modal-confirm-reset" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-rose-500/50 p-5 space-y-4">
+      <h3 class="text-base font-black text-rose-400">Réinitialiser FitQuest ?</h3>
+      <p class="text-xs text-slate-300">Toutes tes séances, ton XP, ta cagnotte et tes récompenses seront remis à zéro. Cette action est irréversible.</p>
+      <div class="flex gap-2">
+        <button type="button" data-close-modal="modal-confirm-reset" class="flex-1 py-2.5 rounded-2xl bg-slate-800 text-slate-200 text-xs font-bold">Annuler</button>
+        <button type="button" id="btn-confirm-reset" class="flex-1 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-black">Confirmer le reset</button>
       </div>
     </div>
   </div>
@@ -361,6 +520,16 @@
         <button type="button" data-close-modal="modal-boss" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
       </div>
       <input id="boss-name" type="text" placeholder="Ex: Trail 25 km, Cyclosportive..." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-semibold" />
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">Date de bataille</label>
+          <input id="boss-date" type="date" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-2 font-semibold" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 mb-1">Niveau requis</label>
+          <input id="boss-level" type="number" min="1" value="3" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-2 font-semibold" />
+        </div>
+      </div>
       <div class="grid grid-cols-3 gap-2 text-xs">
         <div>
           <label class="block text-[10px] font-bold text-slate-400 mb-1">Volume (min)</label>
@@ -386,10 +555,48 @@
     const STORAGE_KEY = 'fitquest_clean_v1';
 
     const SPORT_META = {
-      renfo: { label: 'Renfo', emoji: '💪' },
-      run:   { label: 'Course', emoji: '🏃' },
-      bike:  { label: 'Vélo', emoji: '🚴' },
-      walk:  { label: 'Marche', emoji: '🚶' }
+      renfo: { label: 'Renfo', emoji: '💪', stats: ['FOR', 'CON'], color: 'text-emerald-400' },
+      run:   { label: 'Course', emoji: '🏃', stats: ['VIT', 'END'], color: 'text-rose-400' },
+      bike:  { label: 'Vélo', emoji: '🚴', stats: ['END', 'FRM'], color: 'text-sky-400' },
+      walk:  { label: 'Marche', emoji: '🚶', stats: ['CON', 'FRM'], color: 'text-amber-400' }
+    };
+
+    // Bestiaire inspiré des 150 premiers Pokémon (3 raretés)
+    const MONSTER_DEX = [
+      // Communs (+0,10 €) - Bonus collection complète : +2,00 €
+      { id: 'm001', name: 'Bulbizarre',  emoji: '🌱', rarity: 'common',    euro: 0.10 },
+      { id: 'm004', name: 'Salamèche',   emoji: '🔥', rarity: 'common',    euro: 0.10 },
+      { id: 'm007', name: 'Carapuce',    emoji: '💧', rarity: 'common',    euro: 0.10 },
+      { id: 'm010', name: 'Chenipan',    emoji: '🐛', rarity: 'common',    euro: 0.10 },
+      { id: 'm016', name: 'Roucool',     emoji: '🐦', rarity: 'common',    euro: 0.10 },
+      { id: 'm019', name: 'Rattata',     emoji: '🐭', rarity: 'common',    euro: 0.10 },
+      { id: 'm025', name: 'Pikachu',     emoji: '⚡', rarity: 'common',    euro: 0.10 },
+      { id: 'm039', name: 'Rondoudou',   emoji: '🎤', rarity: 'common',    euro: 0.10 },
+      { id: 'm052', name: 'Miaouss',     emoji: '🐱', rarity: 'common',    euro: 0.10 },
+      { id: 'm054', name: 'Psykokwak',   emoji: '🦆', rarity: 'common',    euro: 0.10 },
+      { id: 'm074', name: 'Racaillou',   emoji: '🪨', rarity: 'common',    euro: 0.10 },
+      { id: 'm133', name: 'Évoli',       emoji: '🦊', rarity: 'common',    euro: 0.10 },
+      // Rares (+0,30 €) - Bonus collection complète : +5,00 €
+      { id: 'm006', name: 'Dracaufeu',   emoji: '🐲', rarity: 'rare',      euro: 0.30 },
+      { id: 'm009', name: 'Tortank',     emoji: '🐢', rarity: 'rare',      euro: 0.30 },
+      { id: 'm059', name: 'Arcanin',     emoji: '🐕', rarity: 'rare',      euro: 0.30 },
+      { id: 'm065', name: 'Alakazam',    emoji: '🥄', rarity: 'rare',      euro: 0.30 },
+      { id: 'm094', name: 'Ectoplasma',  emoji: '👻', rarity: 'rare',      euro: 0.30 },
+      { id: 'm130', name: 'Léviator',    emoji: '🌊', rarity: 'rare',      euro: 0.30 },
+      { id: 'm131', name: 'Lokhlass',    emoji: '🦕', rarity: 'rare',      euro: 0.30 },
+      { id: 'm143', name: 'Ronflex',     emoji: '😴', rarity: 'rare',      euro: 0.30 },
+      // Légendaires (+0,50 €) - Bonus collection complète : +10,00 €
+      { id: 'm144', name: 'Artikodin',   emoji: '❄️', rarity: 'legendary', euro: 0.50 },
+      { id: 'm145', name: 'Électhor',    emoji: '🌩️', rarity: 'legendary', euro: 0.50 },
+      { id: 'm146', name: 'Sulfura',     emoji: '🦅', rarity: 'legendary', euro: 0.50 },
+      { id: 'm149', name: 'Dracolosse',  emoji: '🐉', rarity: 'legendary', euro: 0.50 },
+      { id: 'm150', name: 'Mewtwo',      emoji: '🔮', rarity: 'legendary', euro: 0.50 }
+    ];
+
+    const RARITY_META = {
+      common:    { label: 'Commun',     euro: 0.10, setBonus: 2.00,  probPerMin: 0.08, badge: 'bg-slate-700 text-slate-200', border: 'border-slate-700' },
+      rare:      { label: 'Rare',       euro: 0.30, setBonus: 5.00,  probPerMin: 0.025, badge: 'bg-sky-500/20 text-sky-300', border: 'border-sky-500/50' },
+      legendary: { label: 'Légendaire', euro: 0.50, setBonus: 10.00, probPerMin: 0.008, badge: 'bg-amber-500/20 text-amber-300', border: 'border-amber-500/60' }
     };
 
     const RANKS = [
@@ -407,7 +614,8 @@
           xpPerEuro: 100,
           levelBonusEuro: 5,
           inactivityPenaltyXp: 50,
-          multipliers: { renfo: 2.0, run: 1.4, bike: 1.0, walk: 0.8 }
+          multipliers: { renfo: 2.0, run: 1.4, bike: 1.0, walk: 0.8 },
+          strava: { accessToken: '', clientId: '', clientSecret: '', refreshToken: '' }
         },
         activities: [
           { id: 'act-1', title: 'Renfo & Gainage', type: 'renfo', duration: 35, intensity: 1.2, date: today, xp: 84 },
@@ -430,25 +638,43 @@
         spentEuro: 0,
         bonusXp: 0,
         bonusEuro: 0,
+        jokersUsed: 0,
+        collection: {}, // { monsterId: count }
+        collectionBonusesClaimed: { common: false, rare: false, legendary: false },
         activeBossId: 'b-1',
         bosses: [
           {
             id: 'b-1', name: 'Gran Fondo 120 km', emoji: '🐉', focus: 'bike',
+            battleDate: '2027-05-16', reqLevel: 6,
             rewardXp: 250, rewardEuro: 25, defeated: false,
             reqStats: { END: 45, FOR: 25, VIT: 20, CON: 30, FRM: 35 },
-            milestones: { minutes: 300, renfoSessions: 3, sessions: 5 }
+            milestones: { minutes: 300, renfoSessions: 3, sessions: 5 },
+            subBosses: [
+              { id: 'sb-1-1', name: 'Sortie 60 km Z2', reqLevel: 2, defeated: false },
+              { id: 'sb-1-2', name: 'Cyclosportive 85 km', reqLevel: 4, defeated: false }
+            ]
           },
           {
             id: 'b-2', name: 'Semi-Marathon', emoji: '🐺', focus: 'run',
+            battleDate: '2027-03-28', reqLevel: 4,
             rewardXp: 200, rewardEuro: 20, defeated: false,
             reqStats: { END: 40, FOR: 20, VIT: 35, CON: 30, FRM: 30 },
-            milestones: { minutes: 240, renfoSessions: 2, sessions: 4 }
+            milestones: { minutes: 240, renfoSessions: 2, sessions: 4 },
+            subBosses: [
+              { id: 'sb-2-1', name: '10 km régulier', reqLevel: 2, defeated: false },
+              { id: 'sb-2-2', name: '15 km allure cible', reqLevel: 3, defeated: false }
+            ]
           },
           {
             id: 'b-3', name: 'Défi Force & Gainage', emoji: '🗿', focus: 'renfo',
+            battleDate: '2027-02-14', reqLevel: 3,
             rewardXp: 180, rewardEuro: 15, defeated: false,
             reqStats: { END: 20, FOR: 45, VIT: 15, CON: 35, FRM: 30 },
-            milestones: { minutes: 180, renfoSessions: 4, sessions: 4 }
+            milestones: { minutes: 180, renfoSessions: 4, sessions: 4 },
+            subBosses: [
+              { id: 'sb-3-1', name: 'Série 6 tractions propres', reqLevel: 1, defeated: false },
+              { id: 'sb-3-2', name: 'Circuit 20 kg complet', reqLevel: 2, defeated: false }
+            ]
           }
         ]
       };
@@ -462,7 +688,8 @@
         const parsed = JSON.parse(raw);
         return Object.assign({}, def, parsed, {
           settings: Object.assign({}, def.settings, parsed.settings || {}, {
-            multipliers: Object.assign({}, def.settings.multipliers, (parsed.settings && parsed.settings.multipliers) || {})
+            multipliers: Object.assign({}, def.settings.multipliers, (parsed.settings && parsed.settings.multipliers) || {}),
+            strava: Object.assign({}, def.settings.strava, (parsed.settings && parsed.settings.strava) || {})
           })
         });
       } catch (e) {
@@ -481,6 +708,12 @@
     let state = loadState();
     let currentTab = 'dashboard';
     let currentShopFilter = 'Toutes';
+    let currentCollFilter = 'all';
+    let currentPlanView = 'week';
+    let draggedProgId = null;
+    let todayFitMode = true; // true = "En forme", false = "Light"
+
+    const WEEK_DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 
     function formatEuro(v) {
       return Number(v || 0).toFixed(2).replace('.', ',');
@@ -525,11 +758,12 @@
     function computeLevelFromXp(totalXp) {
       let level = 1;
       let rem = Math.max(0, Math.round(totalXp));
+      // Courbe équilibrée : +15 % par niveau (au lieu de +25 %) pour rester motivant
       let needed = 100;
       while (rem >= needed) {
         rem -= needed;
         level += 1;
-        needed = Math.round(100 * Math.pow(1.25, level - 1));
+        needed = Math.round(100 * Math.pow(1.15, level - 1));
       }
       return {
         level,
@@ -537,6 +771,37 @@
         neededXp: needed,
         pct: needed > 0 ? Math.min(100, Math.round((rem / needed) * 100)) : 0
       };
+    }
+
+    function getCountdownLabel(dateStr) {
+      if (!dateStr) return 'Date à définir';
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + 'T00:00:00');
+      const diffDays = Math.ceil((target - now) / 86400000);
+      if (diffDays > 0) return `J-${diffDays} (${dateStr})`;
+      if (diffDays === 0) return `Aujourd'hui ! (${dateStr})`;
+      return `Passé (${dateStr})`;
+    }
+    function evaluateBoss(boss, rpg, currentLevel) {
+      const m = boss.milestones || { minutes: 180, renfoSessions: 2, sessions: 3 };
+      const minPct = Math.min(100, Math.round((rpg.totalMin / Math.max(1, m.minutes)) * 100));
+      const renfoPct = Math.min(100, Math.round((rpg.renfoCount / Math.max(1, m.renfoSessions)) * 100));
+      const sessPct = Math.min(100, Math.round((rpg.sessionCount / Math.max(1, m.sessions)) * 100));
+      const statChecks = Object.keys(boss.reqStats || {}).map(key => {
+        const req = boss.reqStats[key];
+        const current = rpg[key] || 0;
+        return { key, req, current, ok: current >= req };
+      });
+      const reqLevel = Number(boss.reqLevel || 1);
+      const lvlOk = Number(currentLevel || 1) >= reqLevel;
+      const subBosses = Array.isArray(boss.subBosses) ? boss.subBosses : [];
+      const subDone = subBosses.filter(sb => sb.defeated).length;
+      const subPct = subBosses.length ? Math.round((subDone / subBosses.length) * 100) : 100;
+      const allSubsDefeated = subDone === subBosses.length;
+      const overallPct = Math.round((minPct + renfoPct + sessPct + subPct) / 4);
+      const readyToFight = !boss.defeated && lvlOk && allSubsDefeated && minPct >= 100 && renfoPct >= 100 && sessPct >= 100;
+      return { m, minPct, renfoPct, sessPct, statChecks, reqLevel, lvlOk, subBosses, allSubsDefeated, overallPct, readyToFight };
     }
 
     function getWeekStart(dateStr) {
@@ -565,6 +830,124 @@
       return { totalXp, progress, totalEarned, balance, weekActs, weekMinutes, synergy };
     }
 
+    function getWorkoutProtocol(item, isLight) {
+      const dur = isLight ? Math.max(15, Math.round(Number(item.duration || 40) * 0.6)) : Number(item.duration || 40);
+      const inten = isLight ? 1.0 : Number(item.intensity || 1.0);
+      const isHi = !isLight && inten >= 1.2;
+
+      if (item.type === 'renfo') {
+        const sets = isLight ? '2×' : '3-4×';
+        const rest = isLight ? '60s' : '75-90s';
+        return {
+          badge: 'Barre de traction + Haltères 2×10 kg max',
+          warmup: [
+            '5 min : mobilité épaules/hanches, rotations poignets, 15 jumping jacks',
+            '2×5 tirages scapulaires à la barre + 10 squats au poids du corps'
+          ],
+          main: [
+            `Tractions (ou tractions négatives / élastique) : ${sets}${isLight ? '4-6' : '6-10'} reps (repos ${rest})`,
+            `Fentes marchées ou bulgares (haltères 2×6 à 2×10 kg) : ${sets}10 reps/jambe`,
+            `Rowing unilatéral haltère (10 kg max) : ${sets}12 reps/bras`,
+            `Développé épaules ou sol haltères (2×4 à 2×8 kg) : ${sets}10-12 reps`,
+            `Gainage planche / Hollow hold : ${sets}${isLight ? '30s' : '45-60s'}`
+          ],
+          cooldown: '4 min : étirements dorsaux (suspension douce barre 20s), fléchisseurs de hanche & épaules.'
+        };
+      }
+
+      if (item.type === 'bike') {
+        const wu = isLight ? 8 : 10;
+        const cd = isLight ? 5 : 8;
+        const mainDur = Math.max(10, dur - wu - cd);
+        return {
+          badge: isHi ? 'Z2–Z4 • FC & Watts (% FTP)' : 'Z1–Z2 • Endurance',
+          warmup: [
+            `${wu} min : progression facile 50→65% FTP (FC 60-70% max), cadence 85-95 rpm`
+          ],
+          main: isHi ? [
+            `${Math.round(mainDur * 0.4)} min : Endurance Z2 à 65-75% FTP (FC 70-78%)`,
+            `Blocs Seuil/Tempo : 3×${Math.max(4, Math.round(mainDur * 0.15))} min à 88-95% FTP (FC 82-88%), récup 3 min à 55% FTP`
+          ] : [
+            `${mainDur} min : Endurance fondamentale Z2 continue à 60-72% FTP (FC 68-76% max), cadence fluide 85-90 rpm`
+          ],
+          cooldown: `${cd} min : retour au calme Z1 (<55% FTP, FC <65%), relâchement épaules & nuque.`
+        };
+      }
+
+      if (item.type === 'run') {
+        const wu = isLight ? 8 : 10;
+        const cd = isLight ? 5 : 6;
+        const mainDur = Math.max(10, dur - wu - cd);
+        return {
+          badge: isHi ? 'Seuil / Allure • FC % max' : 'Z2 Fondamental • FC % max',
+          warmup: [
+            `${wu} min : footing très souple Z1-Z2 (FC 65-72% max) + 3 gammes (montées de genoux, talons-fesses)`
+          ],
+          main: isHi ? [
+            `${Math.max(4, Math.round(mainDur / 5))} min×3 : allure seuil (FC 84-89% max), récup 2 min trot lent (FC <70%)`,
+            `Reste du bloc (${Math.max(5, mainDur - 18)} min) en Z2 souple (FC 70-78% max)`
+          ] : [
+            `${mainDur} min : footing aérobie Z2 régulier (FC 70-78% max, aisance respiratoire)`
+          ],
+          cooldown: `${cd} min : trot lent puis marche (FC <65%) + 3 min étirements mollets & ischios.`
+        };
+      }
+
+      return {
+        badge: 'Récupération active • Z1',
+        warmup: ['5 min : mise en route progressive, respiration nasale'],
+        main: [`${Math.max(10, dur - 10)} min : marche active Z1 (FC 55-65% max)`],
+        cooldown: '5 min : retour au calme et mobilité chevilles/hanches.'
+      };
+    }
+
+    function rollMonstersForSession(durationMin) {
+      const dur = Math.max(5, Math.round(Number(durationMin || 0)));
+      const caught = [];
+      let totalEuro = 0;
+
+      // 1 tirage de rencontre toutes les 10 minutes de sport (min 1)
+      const rolls = Math.max(1, Math.floor(dur / 10));
+      const legProb = Math.min(0.45, dur * RARITY_META.legendary.probPerMin);
+      const rareProb = Math.min(0.65, dur * RARITY_META.rare.probPerMin);
+
+      for (let i = 0; i < rolls; i++) {
+        const r = Math.random();
+        let rarity = 'common';
+        if (r < legProb * 0.35) rarity = 'legendary';
+        else if (r < legProb * 0.35 + rareProb * 0.45) rarity = 'rare';
+
+        const pool = MONSTER_DEX.filter(m => m.rarity === rarity);
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        if (!pick) continue;
+
+        if (!state.collection) state.collection = {};
+        state.collection[pick.id] = (state.collection[pick.id] || 0) + 1;
+        state.bonusEuro = Number(state.bonusEuro || 0) + pick.euro;
+        totalEuro += pick.euro;
+        caught.push(pick);
+      }
+
+      // Vérifie les bonus de collection complète par rareté
+      if (!state.collectionBonusesClaimed) {
+        state.collectionBonusesClaimed = { common: false, rare: false, legendary: false };
+      }
+      let bonusMsg = '';
+      ['common', 'rare', 'legendary'].forEach(rar => {
+        if (state.collectionBonusesClaimed[rar]) return;
+        const allOfRarity = MONSTER_DEX.filter(m => m.rarity === rar);
+        const hasAll = allOfRarity.every(m => (state.collection[m.id] || 0) > 0);
+        if (hasAll) {
+          state.collectionBonusesClaimed[rar] = true;
+          const b = RARITY_META[rar].setBonus;
+          state.bonusEuro = Number(state.bonusEuro || 0) + b;
+          bonusMsg += ` 🏆 Collection ${RARITY_META[rar].label} complète (+${formatEuro(b)} €) !`;
+        }
+      });
+
+      return { caught, totalEuro, bonusMsg };
+    }
+
     function computeRpgStats() {
       const acts = state.activities;
       const totalMin = acts.reduce((s, a) => s + Number(a.duration || 0), 0);
@@ -576,21 +959,6 @@
       const con = Math.min(100, acts.length * 10);
       const frm = Math.min(100, Math.round((end + frc + con) / 3));
       return { END: end, FOR: frc, VIT: vit, CON: con, FRM: frm, totalMin, renfoCount, sessionCount: acts.length };
-    }
-
-    function evaluateBoss(boss, rpg) {
-      const m = boss.milestones || { minutes: 180, renfoSessions: 2, sessions: 3 };
-      const minPct = Math.min(100, Math.round((rpg.totalMin / Math.max(1, m.minutes)) * 100));
-      const renfoPct = Math.min(100, Math.round((rpg.renfoCount / Math.max(1, m.renfoSessions)) * 100));
-      const sessPct = Math.min(100, Math.round((rpg.sessionCount / Math.max(1, m.sessions)) * 100));
-      const statChecks = Object.keys(boss.reqStats || {}).map(key => {
-        const req = boss.reqStats[key];
-        const current = rpg[key] || 0;
-        return { key, req, current, ok: current >= req };
-      });
-      const overallPct = Math.round((minPct + renfoPct + sessPct) / 3);
-      const readyToFight = !boss.defeated && minPct >= 100 && renfoPct >= 100 && sessPct >= 100;
-      return { m, minPct, renfoPct, sessPct, statChecks, overallPct, readyToFight };
     }
 
     function render() {
@@ -624,15 +992,22 @@
           synEl.className = fin.synergy ? 'text-emerald-400 font-bold' : 'text-slate-500';
         }
 
+        // Tuile Séance du jour (En forme / Light)
+        renderTodayWorkout();
+
         // Boss actif sur Dashboard
         const activeBoss = state.bosses.find(b => b.id === state.activeBossId) || state.bosses[0];
         const dashBossEl = document.getElementById('dash-boss-content');
         if (dashBossEl && activeBoss) {
-          const ev = evaluateBoss(activeBoss, rpg);
+          const ev = evaluateBoss(activeBoss, rpg, fin.progress.level);
           dashBossEl.innerHTML = `
-            <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center justify-between mb-1">
               <span class="font-extrabold text-sm">${activeBoss.emoji} ${activeBoss.name}</span>
               <span class="text-[11px] font-black text-rose-400">${ev.overallPct}%</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-400 font-semibold mb-1.5">
+              <span>📅 ${getCountdownLabel(activeBoss.battleDate)}</span>
+              <span class="${ev.lvlOk ? 'text-emerald-400' : 'text-amber-400'}">Niv. requis : ${ev.reqLevel}</span>
             </div>
             <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
               <div class="h-full bg-rose-500 transition-all" style="width:${ev.overallPct}%"></div>
@@ -652,27 +1027,8 @@
         // Programme
         setTxt('prog-renfo-mult', Number(state.settings.multipliers.renfo || 2).toFixed(1));
         const progEl = document.getElementById('program-list');
-        if (progEl) {
-          progEl.innerHTML = state.program.map(p => {
-            const meta = SPORT_META[p.type] || SPORT_META.bike;
-            const estXp = calcXp(p.type, p.duration, p.intensity);
-            return `
-              <div class="rounded-2xl p-3 border ${p.done ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-slate-800 bg-slate-950/60'} flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-sm">${meta.emoji}</span>
-                    <span class="text-[10px] uppercase font-extrabold text-slate-400">${p.day}</span>
-                  </div>
-                  <div class="text-xs font-extrabold truncate ${p.done ? 'line-through text-slate-400' : ''}">${p.title}</div>
-                  <div class="text-[10px] text-slate-400">${p.duration} min • +${estXp} XP</div>
-                </div>
-                <button type="button" data-done-prog="${p.id}" ${p.done ? 'disabled' : ''} class="shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-extrabold ${p.done ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'}">
-                  ${p.done ? '✓ Fait' : 'Valider'}
-                </button>
-              </div>
-            `;
-          }).join('');
-        }
+        if (progEl) progEl.classList.add('hidden');
+        renderPlanViews(activeBoss);
 
         // Personnage
         const av = document.getElementById('char-avatar');
@@ -702,22 +1058,42 @@
         if (bossListEl) {
           bossListEl.innerHTML = state.bosses.map(boss => {
             const isActive = boss.id === state.activeBossId;
-            const ev = evaluateBoss(boss, rpg);
+            const ev = evaluateBoss(boss, rpg, fin.progress.level);
+            const treeHtml = ev.subBosses.length ? `
+              <div class="rounded-xl p-2.5 bg-slate-900/70 border border-slate-800 space-y-1.5">
+                <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400">Arborescence des boss intermédiaires</div>
+                <div class="pl-2 border-l-2 border-rose-500/40 space-y-1.5">
+                  ${ev.subBosses.map(sb => `
+                    <div class="flex items-center justify-between gap-2 text-[10px]">
+                      <div class="min-w-0">
+                        <span class="${sb.defeated ? 'line-through text-slate-400 font-semibold' : 'font-bold text-slate-200'}">↳ ${sb.name}</span>
+                        <span class="text-[9px] text-slate-400 ml-1">(Niv. ${sb.reqLevel || 1})</span>
+                      </div>
+                      <button type="button" data-toggle-subboss="${boss.id}::${sb.id}" class="shrink-0 px-2 py-0.5 rounded-lg text-[9px] font-extrabold ${sb.defeated ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-300'}">
+                        ${sb.defeated ? 'Vaincu ✓' : 'Valider'}
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : '';
             return `
               <div class="rounded-2xl p-3.5 border ${isActive ? 'border-rose-500 bg-rose-500/5' : 'border-slate-800 bg-slate-950/60'} space-y-2.5">
                 <div class="flex items-start justify-between gap-2">
                   <div>
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                       <span>${boss.emoji || '🐉'}</span>
                       <span class="text-xs font-black">${boss.name}</span>
+                      <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${ev.lvlOk ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-300'}">Niv. ${ev.reqLevel}</span>
                       ${boss.defeated ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[9px] font-extrabold">VAINCU</span>' : ''}
                     </div>
-                    <p class="text-[10px] text-slate-400 mt-0.5">+${boss.rewardXp} XP • +${formatEuro(boss.rewardEuro)} € • Prépa ${ev.overallPct}%</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">📅 ${getCountdownLabel(boss.battleDate)} • +${boss.rewardXp} XP • +${formatEuro(boss.rewardEuro)} €</p>
                   </div>
                   <button type="button" data-select-boss="${boss.id}" class="px-2 py-1 rounded-lg text-[10px] font-bold ${isActive ? 'bg-rose-500 text-white' : 'bg-slate-800 text-slate-300'}">
                     ${isActive ? 'Actif' : 'Cibler'}
                   </button>
                 </div>
+                ${treeHtml}
                 <div class="grid grid-cols-5 gap-1">
                   ${ev.statChecks.map(sc => `
                     <div class="rounded-lg px-1 py-1 text-center border ${sc.ok ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' : 'border-slate-800 text-slate-400'}">
@@ -734,7 +1110,7 @@
                 </div>
                 ${!boss.defeated ? `
                   <button type="button" data-fight-boss="${boss.id}" ${ev.readyToFight ? '' : 'disabled'} class="w-full py-2 rounded-xl text-[11px] font-extrabold ${ev.readyToFight ? 'bg-rose-500 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
-                    ${ev.readyToFight ? '⚔️ Affronter le Boss' : '🔒 Complète les jalons pour affronter'}
+                    ${ev.readyToFight ? '⚔️ Affronter le Boss' : (!ev.lvlOk ? `🔒 Atteins le niveau ${ev.reqLevel}` : !ev.allSubsDefeated ? '🔒 Vaincs les boss intermédiaires' : '🔒 Complète les jalons')}
                   </button>
                 ` : ''}
               </div>
@@ -777,6 +1153,9 @@
             ? state.activities.map(a => activityRowHtml(a, true)).join('')
             : '<p class="text-xs text-slate-500">Aucune activité pour le moment.</p>';
         }
+
+        // Collection / Bestiaire
+        renderCollection();
       } catch (err) {
         const b = document.getElementById('error-banner');
         if (b) {
@@ -787,28 +1166,329 @@
       }
     }
 
-    function activityRowHtml(a, withDelete) {
-      const meta = SPORT_META[a.type] || SPORT_META.bike;
-      return `
-        <div class="rounded-2xl p-3 bg-slate-950/60 border border-slate-800 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-xl bg-slate-800 flex items-center justify-center shrink-0">${meta.emoji}</div>
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold truncate">${a.title}</div>
-              <div class="text-[10px] text-slate-400">${a.date} • ${a.duration} min</div>
+    function renderTodayWorkout() {
+      const dayEl = document.getElementById('dash-today-day');
+      const contentEl = document.getElementById('dash-today-content');
+      const lblLight = document.getElementById('label-mode-light');
+      const lblFit = document.getElementById('label-mode-fit');
+      const toggle = document.getElementById('toggle-today-mode');
+      if (!contentEl) return;
+
+      if (toggle) toggle.checked = todayFitMode;
+      if (lblLight) lblLight.className = todayFitMode ? 'text-slate-500 transition-colors' : 'text-sky-400 transition-colors';
+      if (lblFit) lblFit.className = todayFitMode ? 'text-emerald-400 transition-colors' : 'text-slate-500 transition-colors';
+
+      const todayName = WEEK_DAYS[(new Date().getDay() || 7) - 1];
+      if (dayEl) dayEl.textContent = todayName;
+
+      const todayItem = state.program.find(p => p.day === todayName);
+      if (!todayItem) {
+        contentEl.innerHTML = `
+          <div class="rounded-2xl p-3 bg-slate-950/60 border border-slate-800 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-slate-200">${todayFitMode ? '🧘 Repos / Récupération active' : '😴 Repos complet recommandé'}</div>
+              <p class="text-[10px] text-slate-400 mt-0.5">${todayFitMode ? 'Marche légère (20-30 min) ou mobilité si tu as envie.' : 'Aucune séance prévue. Hydratation & sommeil prioritaires.'}</p>
+            </div>
+            <button type="button" data-goto-tab="program" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-800 text-[10px] font-bold text-slate-200">Plan →</button>
+          </div>
+        `;
+        return;
+      }
+
+      const meta = SPORT_META[todayItem.type] || SPORT_META.bike;
+      const effDuration = todayFitMode ? todayItem.duration : Math.max(15, Math.round(todayItem.duration * 0.6));
+      const effIntensity = todayFitMode ? todayItem.intensity : 1.0;
+      const estXp = calcXp(todayItem.type, effDuration, effIntensity);
+      const effTitle = todayFitMode ? todayItem.title : `${todayItem.title} (version light)`;
+      const modeBadge = todayFitMode
+        ? '<span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-400 text-[9px] font-extrabold">🔥 En forme</span>'
+        : '<span class="px-2 py-0.5 rounded-lg bg-sky-500/20 text-sky-300 text-[9px] font-extrabold">🌿 Version Light</span>';
+
+      const proto = getWorkoutProtocol(todayItem, !todayFitMode);
+
+      contentEl.innerHTML = `
+        <div class="rounded-2xl p-3 bg-slate-950/70 border ${todayItem.done ? 'border-emerald-500/40' : todayItem.excused ? 'border-sky-500/40' : 'border-slate-800'} space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-lg shrink-0">${meta.emoji}</div>
+              <div class="min-w-0">
+                <div class="text-xs font-black truncate ${todayItem.done || todayItem.excused ? 'line-through text-slate-400' : ''}">${effTitle}</div>
+                <div class="flex items-center gap-1.5 mt-0.5 text-[10px] text-slate-400 font-semibold">
+                  <span>${effDuration} min</span>
+                  <span>•</span>
+                  <span class="${meta.color} font-bold">${meta.stats.join('/')}</span>
+                  <span>•</span>
+                  <span class="text-emerald-400 font-bold">+${estXp} XP</span>
+                </div>
+              </div>
+            </div>
+            ${modeBadge}
+          </div>
+
+          <!-- Protocole détaillé (Warm-up, Zones FC/Watts ou Exo/Reps, Cool-down) -->
+          <div class="rounded-xl p-2.5 bg-slate-900/90 border border-slate-800 space-y-2 text-[10px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-200 uppercase tracking-wide text-[9px]">Protocole détaillé</span>
+              <span class="text-[9px] font-bold text-indigo-300">${proto.badge}</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-amber-400">🔥 Échauffement</div>
+              <ul class="list-disc list-inside text-slate-300 space-y-0.5 mt-0.5">
+                ${proto.warmup.map(x => `<li>${x}</li>`).join('')}
+              </ul>
+            </div>
+            <div>
+              <div class="font-extrabold text-emerald-400">⚡ Corps de séance</div>
+              <ul class="list-disc list-inside text-slate-200 space-y-0.5 mt-0.5">
+                ${proto.main.map(x => `<li>${x}</li>`).join('')}
+              </ul>
+            </div>
+            <div>
+              <div class="font-extrabold text-sky-400">❄️ Retour au calme</div>
+              <p class="text-slate-300 mt-0.5">${proto.cooldown}</p>
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="text-xs font-black text-emerald-400">+${a.xp} XP</span>
-            ${withDelete ? `<button type="button" data-del-act="${a.id}" class="text-slate-500 hover:text-rose-400 text-xs font-bold">✕</button>` : ''}
+
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+            <span class="text-[10px] text-slate-400 font-semibold">
+              ${todayItem.done ? '✅ Séance validée !' : todayItem.excused ? '🛡️ Séance protégée (empêchement)' : (todayFitMode ? 'Objectif complet du jour' : 'Volume réduit (-40%) et intensité douce')}
+            </span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${!todayItem.done && !todayItem.excused ? `<button type="button" data-excuse-prog="${todayItem.id}" title="Reporter sans pénalité" class="px-2 py-1 rounded-xl bg-sky-500/20 text-sky-300 text-[10px] font-bold">🛡️</button>` : ''}
+              <button type="button" data-done-prog-today="${todayItem.id}" ${todayItem.done ? 'disabled' : ''} class="px-3 py-1 rounded-xl text-[10px] font-extrabold ${todayItem.done ? 'bg-slate-800 text-slate-500' : 'bg-emerald-500 text-slate-950'}">
+                ${todayItem.done ? 'Fait ✓' : 'Valider'}
+              </button>
+            </div>
           </div>
         </div>
       `;
     }
 
+    function renderCollection() {
+      const grid = document.getElementById('coll-grid');
+      if (!grid) return;
+      const coll = state.collection || {};
+      const ownedTotal = MONSTER_DEX.filter(m => (coll[m.id] || 0) > 0).length;
+      const progEl = document.getElementById('coll-progress');
+      if (progEl) progEl.textContent = `${ownedTotal}/${MONSTER_DEX.length}`;
+
+      const bonusEl = document.getElementById('coll-bonuses');
+      if (bonusEl) {
+        bonusEl.innerHTML = ['common', 'rare', 'legendary'].map(rar => {
+          const rm = RARITY_META[rar];
+          const list = MONSTER_DEX.filter(m => m.rarity === rar);
+          const got = list.filter(m => (coll[m.id] || 0) > 0).length;
+          const claimed = state.collectionBonusesClaimed && state.collectionBonusesClaimed[rar];
+          return `
+            <div class="rounded-2xl p-2 bg-slate-950/70 border ${claimed ? 'border-emerald-500/50' : 'border-slate-800'}">
+              <div class="${claimed ? 'text-emerald-400' : 'text-slate-300'}">${rm.label}</div>
+              <div class="text-xs font-black mt-0.5">${got}/${list.length}</div>
+              <div class="text-[9px] text-amber-400 mt-0.5">${claimed ? 'Bonus pris ✓' : `Bonus +${formatEuro(rm.setBonus)}€`}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const filtersEl = document.getElementById('coll-filters');
+      if (filtersEl) {
+        const opts = [
+          ['all', 'Tous'],
+          ['common', 'Commun (10ct)'],
+          ['rare', 'Rare (30ct)'],
+          ['legendary', 'Légendaire (50ct)']
+        ];
+        filtersEl.innerHTML = opts.map(([k, lbl]) => `
+          <button type="button" data-coll-filter="${k}" class="shrink-0 px-2.5 py-1 rounded-xl text-[10px] font-extrabold ${currentCollFilter === k ? 'bg-indigo-500 text-white' : 'bg-slate-800 text-slate-300'}">${lbl}</button>
+        `).join('');
+      }
+
+      const items = currentCollFilter === 'all' ? MONSTER_DEX : MONSTER_DEX.filter(m => m.rarity === currentCollFilter);
+      grid.innerHTML = items.map(m => {
+        const count = coll[m.id] || 0;
+        const rm = RARITY_META[m.rarity];
+        return `
+          <div class="rounded-2xl p-2.5 border ${count ? rm.border + ' bg-slate-950/80' : 'border-slate-800/80 bg-slate-950/40 opacity-50'} text-center space-y-1">
+            <div class="text-2xl ${count ? '' : 'grayscale'}">${m.emoji}</div>
+            <div class="text-[10px] font-extrabold truncate">${count ? m.name : '???'}</div>
+            <div class="flex items-center justify-center gap-1">
+              <span class="px-1.5 py-0.5 rounded text-[8px] font-bold ${rm.badge}">${rm.label}</span>
+              ${count ? `<span class="text-[9px] font-black text-emerald-400">×${count}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function activityRowHtml(a, withDelete) {
+      const meta = SPORT_META[a.type] || SPORT_META.bike;
+      const catchesHtml = Array.isArray(a.catches) && a.catches.length
+        ? `<div class="flex flex-wrap items-center gap-1 mt-1">${a.catches.map(c => `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] font-bold" title="${c.name}">${c.emoji} ${c.name}</span>`).join('')}</div>`
+        : '';
+      return `
+        <div class="rounded-2xl p-3 bg-slate-950/60 border border-slate-800 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-slate-800 flex items-center justify-center shrink-0">${meta.emoji}</div>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold truncate">${a.title}</div>
+                <div class="text-[10px] text-slate-400">${a.date} • ${a.duration} min • <span class="${meta.color} font-bold">${meta.stats.join('/')}</span></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-black text-emerald-400">+${a.xp} XP</span>
+              ${withDelete ? `<button type="button" data-del-act="${a.id}" class="text-slate-500 hover:text-rose-400 text-xs font-bold">✕</button>` : ''}
+            </div>
+          </div>
+          ${catchesHtml}
+        </div>
+      `;
+    }
+
+    function renderPlanViews(activeBoss) {
+      // Onglets de vue
+      document.querySelectorAll('.plan-view-btn').forEach(btn => {
+        const active = btn.dataset.planView === currentPlanView;
+        btn.className = `plan-view-btn py-1.5 rounded-xl ${active ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-200'}`;
+      });
+      ['week', 'month', 'goal'].forEach(v => {
+        const el = document.getElementById('plan-view-' + v);
+        if (el) el.classList.toggle('hidden', v !== currentPlanView);
+      });
+
+      // 1. Vue Semaine (Drag & Drop + Joker d'empêchement)
+      const weekGrid = document.getElementById('plan-week-grid');
+      if (weekGrid) {
+        weekGrid.innerHTML = WEEK_DAYS.map(day => {
+          const items = state.program.filter(p => p.day === day);
+          const tiles = items.map(p => {
+            const meta = SPORT_META[p.type] || SPORT_META.bike;
+            const estXp = calcXp(p.type, p.duration, p.intensity);
+            const cardBorder = p.done
+              ? 'border-emerald-500/40 bg-emerald-500/10'
+              : p.excused
+                ? 'border-sky-500/40 bg-sky-500/10'
+                : 'border-slate-700 bg-slate-900';
+            return `
+              <div draggable="true" data-drag-prog="${p.id}" class="cursor-grab active:cursor-grabbing rounded-xl p-2 border ${cardBorder} space-y-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs">${meta.emoji}</span>
+                  <span class="text-[9px] font-extrabold ${p.excused ? 'text-sky-400' : 'text-emerald-400'}">${p.excused ? '🛡️ Protégé' : '+' + estXp}</span>
+                </div>
+                <div class="text-[10px] font-extrabold leading-tight ${p.done || p.excused ? 'line-through text-slate-400' : ''}">${p.title}</div>
+                <div class="flex items-center justify-between gap-1 text-[9px] text-slate-400">
+                  <span>${p.duration}m</span>
+                  <div class="flex items-center gap-1">
+                    ${!p.done && !p.excused ? `<button type="button" data-excuse-prog="${p.id}" title="Empêchement / Reporter sans pénalité" class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">🛡️</button>` : ''}
+                    <button type="button" data-done-prog="${p.id}" ${p.done ? 'disabled' : ''} class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">
+                      ${p.done ? '✓' : 'Fait'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+          return `
+            <div data-drop-day="${day}" class="min-h-[104px] rounded-2xl p-2 bg-slate-950/70 border border-dashed border-slate-700/80 space-y-1.5 transition-colors">
+              <div class="text-[10px] font-black uppercase tracking-wide text-slate-400">${day.slice(0, 3)}</div>
+              ${tiles || '<div class="text-[9px] text-slate-600 italic pt-2">Libre</div>'}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. Vue Mois (Calendrier)
+      const monthLabel = document.getElementById('plan-month-label');
+      const monthGrid = document.getElementById('plan-month-grid');
+      if (monthGrid) {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth();
+        if (monthLabel) {
+          monthLabel.textContent = now.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+        }
+        const firstDay = new Date(year, month, 1);
+        const startOffset = (firstDay.getDay() || 7) - 1;
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const todayStr = now.toISOString().slice(0, 10);
+        let cells = '';
+        for (let i = 0; i < startOffset; i++) {
+          cells += '<div class="h-11 rounded-lg bg-slate-950/30"></div>';
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dt = new Date(year, month, d);
+          const dateStr = dt.toISOString().slice(0, 10);
+          const dayName = WEEK_DAYS[(dt.getDay() || 7) - 1];
+          const doneCount = state.activities.filter(a => a.date === dateStr).length;
+          const plannedItems = state.program.filter(p => p.day === dayName);
+          const isToday = dateStr === todayStr;
+          const plannedBadges = plannedItems.slice(0, 2).map(p => {
+            const sm = SPORT_META[p.type] || SPORT_META.bike;
+            return `<span class="text-[8px] font-bold ${sm.color}" title="${p.title} (${sm.stats.join('/')})">${sm.emoji}${sm.stats[0]}</span>`;
+          }).join('');
+          const borderCls = doneCount
+            ? 'border-2 border-emerald-400 bg-emerald-500/10'
+            : plannedItems.length
+              ? 'border-2 border-violet-400 bg-violet-500/10'
+              : isToday
+                ? 'border border-emerald-500/70 bg-emerald-500/5'
+                : 'border border-slate-800 bg-slate-950/60';
+          cells += `
+            <div class="h-14 rounded-lg p-1 flex flex-col justify-between ${borderCls}">
+              <div class="flex items-center justify-between">
+                <span class="text-[9px] font-bold ${isToday ? 'text-emerald-400' : 'text-slate-300'}">${d}</span>
+                ${doneCount ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : ''}
+              </div>
+              <div class="flex flex-col leading-none gap-0.5 truncate">
+                ${plannedBadges}
+              </div>
+            </div>
+          `;
+        }
+        monthGrid.innerHTML = cells;
+      }
+
+      // 3. Vue Objectif (Histogramme jusqu'au Boss)
+      const chartEl = document.getElementById('plan-goal-chart');
+      if (chartEl) {
+        const baseVol = Math.max(120, state.program.reduce((s, p) => s + Number(p.duration || 0), 0));
+        const weeks = [
+          { label: 'S1', vol: Math.round(baseVol * 0.9), focus: 'Endurance', color: 'bg-sky-500', pct: 60 },
+          { label: 'S2', vol: Math.round(baseVol * 1.05), focus: 'Seuil', color: 'bg-rose-500', pct: 75 },
+          { label: 'S3', vol: Math.round(baseVol * 1.15), focus: 'Endurance', color: 'bg-sky-500', pct: 90 },
+          { label: 'S4', vol: Math.round(baseVol * 0.8), focus: 'Renfo', color: 'bg-emerald-500', pct: 55 },
+          { label: 'S5', vol: Math.round(baseVol * 1.2), focus: 'Seuil', color: 'bg-rose-500', pct: 95 },
+          { label: 'S6', vol: Math.round(baseVol * 0.65), focus: 'Affûtage', color: 'bg-amber-500', pct: 45 }
+        ];
+        const bossList = state.bosses.filter(b => !b.defeated).slice(0, 2);
+        chartEl.innerHTML = `
+          <div class="grid grid-cols-6 gap-2 items-end h-36 pt-2">
+            ${weeks.map((w, idx) => {
+              const bossMark = (idx === 5 && activeBoss) ? activeBoss.emoji : (idx === 2 && bossList[1] ? bossList[1].emoji : '');
+              return `
+                <div class="flex flex-col items-center gap-1 h-full justify-end">
+                  <div class="text-sm h-5 flex items-end">${bossMark}</div>
+                  <div class="text-[9px] font-bold text-slate-400">${w.vol}m</div>
+                  <div class="w-full rounded-t-xl ${w.color} transition-all" style="height:${w.pct}%"></div>
+                  <div class="text-[9px] font-black text-slate-300">${w.label}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="border-t border-slate-800 pt-2 space-y-1">
+            ${state.bosses.map(b => `
+              <div class="flex items-center justify-between text-[10px] font-semibold">
+                <span>${b.emoji} ${b.name} ${b.id === state.activeBossId ? '<span class="text-rose-400">(Actif)</span>' : ''}</span>
+                <span class="${b.defeated ? 'text-emerald-400' : 'text-slate-400'}">${b.defeated ? 'Vaincu' : 'En approche'}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
     function switchTab(tab) {
       currentTab = tab;
-      ['dashboard', 'program', 'character', 'shop', 'history'].forEach(t => {
+      ['dashboard', 'program', 'character', 'collection', 'shop', 'history'].forEach(t => {
         const el = document.getElementById('tab-' + t);
         if (el) el.classList.toggle('hidden', t !== tab);
       });
@@ -829,6 +1509,13 @@
 
     // Délégation d'événements globale
     document.addEventListener('click', (e) => {
+      const planViewBtn = e.target.closest('[data-plan-view]');
+      if (planViewBtn) {
+        currentPlanView = planViewBtn.dataset.planView;
+        render();
+        return;
+      }
+
       const tabBtn = e.target.closest('[data-tab]');
       if (tabBtn) return switchTab(tabBtn.dataset.tab);
 
@@ -854,7 +1541,9 @@
         const p = state.program.find(x => x.id === doneProg.dataset.doneProg);
         if (p && !p.done) {
           p.done = true;
+          p.excused = false;
           const xp = calcXp(p.type, p.duration, p.intensity);
+          const hunt = rollMonstersForSession(p.duration);
           state.activities.unshift({
             id: 'act-' + Date.now(),
             title: p.title,
@@ -862,10 +1551,58 @@
             duration: p.duration,
             intensity: p.intensity,
             date: new Date().toISOString().slice(0, 10),
-            xp
+            xp,
+            catches: hunt.caught.map(c => ({ id: c.id, name: c.name, emoji: c.emoji, rarity: c.rarity }))
           });
-          saveState(); render(); showToast(`Séance validée ! +${xp} XP`);
+          saveState(); render();
+          showToast(`+${xp} XP • ${hunt.caught.length} capture(s) (+${formatEuro(hunt.totalEuro)}€)${hunt.bonusMsg}`);
         }
+        return;
+      }
+
+      const doneToday = e.target.closest('[data-done-prog-today]');
+      if (doneToday) {
+        const p = state.program.find(x => x.id === doneToday.dataset.doneProgToday);
+        if (p && !p.done) {
+          p.done = true;
+          p.excused = false;
+          const effDuration = todayFitMode ? p.duration : Math.max(15, Math.round(p.duration * 0.6));
+          const effIntensity = todayFitMode ? p.intensity : 1.0;
+          const effTitle = todayFitMode ? p.title : `${p.title} (light)`;
+          const xp = calcXp(p.type, effDuration, effIntensity);
+          const hunt = rollMonstersForSession(effDuration);
+          state.activities.unshift({
+            id: 'act-' + Date.now(),
+            title: effTitle,
+            type: p.type,
+            duration: effDuration,
+            intensity: effIntensity,
+            date: new Date().toISOString().slice(0, 10),
+            xp,
+            catches: hunt.caught.map(c => ({ id: c.id, name: c.name, emoji: c.emoji, rarity: c.rarity }))
+          });
+          saveState(); render();
+          showToast(`+${xp} XP • ${hunt.caught.length} capture(s) (+${formatEuro(hunt.totalEuro)}€)${hunt.bonusMsg}`);
+        }
+        return;
+      }
+
+      const excuseProg = e.target.closest('[data-excuse-prog]');
+      if (excuseProg) {
+        const p = state.program.find(x => x.id === excuseProg.dataset.excuseProg);
+        if (p && !p.done && !p.excused) {
+          p.excused = true;
+          state.jokersUsed = Number(state.jokersUsed || 0) + 1;
+          saveState(); render();
+          showToast('🛡️ Séance protégée (empêchement) : aucune pénalité !');
+        }
+        return;
+      }
+
+      const collFilterBtn = e.target.closest('[data-coll-filter]');
+      if (collFilterBtn) {
+        currentCollFilter = collFilterBtn.dataset.collFilter;
+        renderCollection();
         return;
       }
 
@@ -895,6 +1632,22 @@
         return;
       }
 
+      const subBossBtn = e.target.closest('[data-toggle-subboss]');
+      if (subBossBtn) {
+        const [bossId, subId] = subBossBtn.dataset.toggleSubboss.split('::');
+        const b = state.bosses.find(x => x.id === bossId);
+        const sb = b && Array.isArray(b.subBosses) ? b.subBosses.find(s => s.id === subId) : null;
+        if (sb) {
+          sb.defeated = !sb.defeated;
+          if (sb.defeated) {
+            state.bonusXp = Number(state.bonusXp || 0) + 40;
+            showToast(`Sous-boss vaincu : ${sb.name} (+40 XP) !`);
+          }
+          saveState(); render();
+        }
+        return;
+      }
+
       const fightBoss = e.target.closest('[data-fight-boss]');
       if (fightBoss) {
         const b = state.bosses.find(x => x.id === fightBoss.dataset.fightBoss);
@@ -905,6 +1658,40 @@
           saveState(); render(); showToast(`🎉 ${b.name} vaincu ! +${b.rewardXp} XP & +${b.rewardEuro} €`);
         }
       }
+    });
+
+    // Glisser-déposer des séances dans la vue Semaine
+    document.addEventListener('dragstart', (e) => {
+      const tile = e.target.closest('[data-drag-prog]');
+      if (!tile) return;
+      draggedProgId = tile.dataset.dragProg;
+      if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+    });
+    document.addEventListener('dragover', (e) => {
+      const cell = e.target.closest('[data-drop-day]');
+      if (!cell) return;
+      e.preventDefault();
+      cell.classList.add('border-emerald-400', 'bg-emerald-500/10');
+    });
+    document.addEventListener('dragleave', (e) => {
+      const cell = e.target.closest('[data-drop-day]');
+      if (!cell) return;
+      cell.classList.remove('border-emerald-400', 'bg-emerald-500/10');
+    });
+    document.addEventListener('drop', (e) => {
+      const cell = e.target.closest('[data-drop-day]');
+      if (!cell || !draggedProgId) return;
+      e.preventDefault();
+      cell.classList.remove('border-emerald-400', 'bg-emerald-500/10');
+      const p = state.program.find(x => x.id === draggedProgId);
+      const targetDay = cell.dataset.dropDay;
+      if (p && p.day !== targetDay) {
+        p.day = targetDay;
+        saveState();
+        render();
+        showToast(`Séance déplacée au ${targetDay}`);
+      }
+      draggedProgId = null;
     });
 
     // Boutons d'ouverture de modales
@@ -925,10 +1712,16 @@
       const date = document.getElementById('add-date').value || new Date().toISOString().slice(0, 10);
       const title = document.getElementById('add-title').value.trim() || `${SPORT_META[type].label} ${duration} min`;
       const xp = calcXp(type, duration, intensity);
-      state.activities.unshift({ id: 'act-' + Date.now(), title, type, duration, intensity, date, xp });
+      const hunt = rollMonstersForSession(duration);
+      state.activities.unshift({
+        id: 'act-' + Date.now(),
+        title, type, duration, intensity, date, xp,
+        catches: hunt.caught.map(c => ({ id: c.id, name: c.name, emoji: c.emoji, rarity: c.rarity }))
+      });
       document.getElementById('add-title').value = '';
       document.getElementById('modal-add').classList.add('hidden');
-      saveState(); render(); showToast(`+${xp} XP ajoutés !`);
+      saveState(); render();
+      showToast(`+${xp} XP • ${hunt.caught.length} capture(s) (+${formatEuro(hunt.totalEuro)}€)${hunt.bonusMsg}`);
     });
 
     // Générateur de programme
@@ -938,36 +1731,93 @@
     document.getElementById('btn-run-gen').addEventListener('click', () => {
       const goal = document.getElementById('gen-goal').value;
       const feeling = document.getElementById('gen-feeling').value;
+      const method = document.getElementById('gen-method').value;
+      const strengthFocus = document.getElementById('gen-strength-focus').value;
       const count = Number(document.getElementById('gen-days').value || 4);
-      const factor = feeling === 'fresh' ? 1.15 : feeling === 'tired' ? 0.75 : 1;
+
+      // Modèles alignés sur le consensus scientifique + méthode choisie + ressenti
+      const feelingFactor = feeling === 'fresh' ? 1.1 : feeling === 'tired' ? 0.72 : 1.0;
+      const methodFactor = method === 'deload' ? 0.65 : method === 'sweetspot' ? 0.95 : 1.0;
+      const factor = feelingFactor * methodFactor;
+
       const activeBoss = state.bosses.find(b => b.id === state.activeBossId);
       const effectiveGoal = goal === 'boss' && activeBoss ? activeBoss.focus : goal;
       const days = ['Mardi', 'Mercredi', 'Jeudi', 'Samedi', 'Dimanche'].slice(0, count);
-      const templates = {
-        bike:  ['renfo', 'bike', 'renfo', 'bike', 'walk'],
-        run:   ['renfo', 'run',  'run',   'renfo', 'walk'],
-        renfo: ['renfo', 'bike', 'renfo', 'renfo', 'walk'],
-        endurance: ['bike', 'renfo', 'bike', 'bike', 'walk'],
-        threshold: ['run', 'renfo', 'bike', 'run', 'walk'],
-        strength:  ['renfo', 'bike', 'renfo', 'renfo', 'walk'],
-        balance:   ['renfo', 'run',  'renfo', 'bike', 'walk']
+
+      const renfoLabel = strengthFocus === 'force'
+        ? 'Renfo Force lourde (RPE 8, 4-6 reps)'
+        : strengthFocus === 'power'
+          ? 'Renfo Explosivité & gainage dynamique'
+          : 'Renfo prévention & gainage (RPE 6-7)';
+
+      const hiLabel = method === 'sweetspot'
+        ? 'Sweet Spot / Tempo soutenu (88-93% FTP)'
+        : method === 'pyramidal'
+          ? 'Tempo + touches VO2 (pyramidal)'
+          : 'Seuil / VO2 max (80/20 polarisé)';
+
+      const allowIntensity = feeling !== 'tired' && method !== 'deload';
+
+      const plans = {
+        bike: [
+          { type: 'renfo', title: renfoLabel, dur: 35, inten: strengthFocus === 'force' ? 1.2 : 1.0 },
+          { type: 'bike',  title: 'Vélo Endurance Z2 (base aérobie)', dur: 65, inten: 1.0 },
+          { type: 'bike',  title: allowIntensity ? hiLabel : 'Vélo Récupération active Z1', dur: 50, inten: allowIntensity ? 1.5 : 1.0 },
+          { type: 'bike',  title: 'Sortie longue aérobie Z2', dur: 95, inten: 1.0 },
+          { type: 'walk',  title: 'Marche active récupération', dur: 35, inten: 1.0 }
+        ],
+        run: [
+          { type: 'renfo', title: renfoLabel, dur: 35, inten: 1.0 },
+          { type: 'run',   title: 'Footing Endurance Z2 (fondamental)', dur: 45, inten: 1.0 },
+          { type: 'run',   title: allowIntensity ? hiLabel : 'Footing souple Z1-Z2', dur: 40, inten: allowIntensity ? 1.5 : 1.0 },
+          { type: 'run',   title: 'Sortie longue Z2 progressive', dur: 65, inten: 1.0 },
+          { type: 'walk',  title: 'Marche active récupération', dur: 35, inten: 1.0 }
+        ],
+        renfo: [
+          { type: 'renfo', title: renfoLabel, dur: 45, inten: 1.2 },
+          { type: 'bike',  title: 'Vélo Endurance Z2 (drainage)', dur: 45, inten: 1.0 },
+          { type: 'renfo', title: 'Renfo Haut du corps & Core', dur: 40, inten: 1.2 },
+          { type: 'renfo', title: 'Circuit full-body technique', dur: 40, inten: 1.0 },
+          { type: 'walk',  title: 'Marche active récupération', dur: 30, inten: 1.0 }
+        ],
+        endurance: [
+          { type: 'bike',  title: 'Endurance fondamentale Z2', dur: 70, inten: 1.0 },
+          { type: 'renfo', title: renfoLabel, dur: 35, inten: 1.0 },
+          { type: 'bike',  title: allowIntensity ? hiLabel : 'Vélo Z2 vélocité', dur: 60, inten: allowIntensity ? 1.2 : 1.0 },
+          { type: 'bike',  title: 'Sortie longue aérobie Z2', dur: 100, inten: 1.0 },
+          { type: 'walk',  title: 'Marche active récupération', dur: 35, inten: 1.0 }
+        ],
+        threshold: [
+          { type: 'run',   title: 'Footing Z2 (échauffement aérobie)', dur: 40, inten: 1.0 },
+          { type: 'renfo', title: renfoLabel, dur: 35, inten: 1.2 },
+          { type: 'bike',  title: allowIntensity ? hiLabel : 'Vélo Z2 récupération', dur: 55, inten: allowIntensity ? 1.5 : 1.0 },
+          { type: 'run',   title: 'Sortie longue Z2', dur: 60, inten: 1.0 },
+          { type: 'walk',  title: 'Marche active récupération', dur: 30, inten: 1.0 }
+        ],
+        balance: [
+          { type: 'renfo', title: renfoLabel, dur: 35, inten: 1.0 },
+          { type: 'run',   title: 'Footing Endurance Z2', dur: 45, inten: 1.0 },
+          { type: 'bike',  title: allowIntensity ? hiLabel : 'Vélo Z1 récupération', dur: 50, inten: allowIntensity ? 1.5 : 1.0 },
+          { type: 'bike',  title: 'Sortie longue Z2', dur: 80, inten: 1.0 },
+          { type: 'walk',  title: 'Marche active récupération', dur: 35, inten: 1.0 }
+        ]
       };
-      const seq = templates[effectiveGoal] || templates.balance;
+      const seq = plans[effectiveGoal] || plans.balance;
       state.program = days.map((day, idx) => {
-        const type = seq[idx % seq.length];
-        const baseDur = type === 'bike' ? 75 : type === 'run' ? 45 : 35;
+        const s = seq[idx % seq.length];
         return {
           id: 'p-' + Date.now() + '-' + idx,
           day,
-          type,
-          title: `${SPORT_META[type].label} (${effectiveGoal})`,
-          duration: Math.round(baseDur * factor),
-          intensity: feeling === 'tired' ? 1.0 : 1.2,
-          done: false
+          type: s.type,
+          title: s.title,
+          duration: Math.max(20, Math.round(s.dur * factor)),
+          intensity: !allowIntensity ? 1.0 : s.inten,
+          done: false,
+          excused: false
         };
       });
       document.getElementById('gen-panel').classList.add('hidden');
-      saveState(); render(); showToast('Nouveau programme généré !');
+      saveState(); render(); showToast(`Plan (${method}) généré selon ton ressenti !`);
     });
 
     // Paramètres
@@ -976,6 +1826,11 @@
       document.getElementById('set-level-bonus').value = state.settings.levelBonusEuro;
       document.getElementById('set-mult-renfo').value = state.settings.multipliers.renfo;
       document.getElementById('set-inactivity-penalty').value = state.settings.inactivityPenaltyXp;
+      const st = state.settings.strava || {};
+      document.getElementById('set-strava-access').value = st.accessToken || '';
+      document.getElementById('set-strava-client-id').value = st.clientId || '';
+      document.getElementById('set-strava-client-secret').value = st.clientSecret || '';
+      document.getElementById('set-strava-refresh').value = st.refreshToken || '';
       document.getElementById('modal-settings').classList.remove('hidden');
     });
     document.getElementById('btn-save-settings').addEventListener('click', () => {
@@ -983,14 +1838,130 @@
       state.settings.levelBonusEuro = Math.max(0, Number(document.getElementById('set-level-bonus').value || 0));
       state.settings.multipliers.renfo = Math.max(1, Number(document.getElementById('set-mult-renfo').value || 2));
       state.settings.inactivityPenaltyXp = Math.max(0, Number(document.getElementById('set-inactivity-penalty').value || 50));
+      state.settings.strava = {
+        accessToken: document.getElementById('set-strava-access').value.trim(),
+        clientId: document.getElementById('set-strava-client-id').value.trim(),
+        clientSecret: document.getElementById('set-strava-client-secret').value.trim(),
+        refreshToken: document.getElementById('set-strava-refresh').value.trim()
+      };
       document.getElementById('modal-settings').classList.add('hidden');
       saveState(); render(); showToast('Paramètres sauvegardés');
     });
     document.getElementById('btn-reset-app').addEventListener('click', () => {
-      state = defaultState();
+      document.getElementById('modal-confirm-reset').classList.remove('hidden');
+    });
+    document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+      const def = defaultState();
+      state = Object.assign({}, def, {
+        settings: state.settings,
+        activities: [],
+        spentEuro: 0,
+        bonusXp: 0,
+        bonusEuro: 0,
+        collection: {},
+        collectionBonusesClaimed: { common: false, rare: false, legendary: false },
+        program: def.program.map(p => Object.assign({}, p, { done: false })),
+        rewards: def.rewards.map(r => Object.assign({}, r, { claimed: 0 })),
+        bosses: def.bosses.map(b => Object.assign({}, b, { defeated: false }))
+      });
       saveState(); render();
+      document.getElementById('modal-confirm-reset').classList.add('hidden');
       document.getElementById('modal-settings').classList.add('hidden');
-      showToast('Données réinitialisées');
+      showToast('Joueur remis à zéro !');
+    });
+
+    // Briefing IA & Import JSON de plan
+    document.getElementById('btn-copy-ai-brief').addEventListener('click', () => {
+      const goals = document.getElementById('ai-plan-goals').value.trim() || 'Améliorer ma condition générale';
+      const duration = document.getElementById('ai-plan-duration').value.trim() || '4 semaines';
+      const freq = document.getElementById('ai-plan-freq').value.trim() || '4 séances/semaine';
+      const sports = document.getElementById('ai-plan-sports').value.trim() || 'Vélo, Renfo, Course';
+      const feeling = document.getElementById('gen-feeling').value;
+      const prompt = `Génère un plan d'entraînement hebdomadaire pour mon application FitQuest.\nObjectifs : ${goals}\nDurée du cycle : ${duration}\nFréquence : ${freq}\nSports souhaités : ${sports}\nRessenti actuel : ${feeling}\nContraintes scientifiques : respecte le consensus moderne (modèle polarisé 80/20 avec majorité en Zone 2, surcharge progressive, alternance dur/facile, 2 séances de renfo prévention/force si pertinent, adaptation immédiate si ressenti fatigué).\n\nRéponds uniquement avec un tableau JSON compatible (type: renfo|run|bike|walk, intensity: 1|1.2|1.5) au format : [{"day":"Mardi","title":"...","type":"renfo","duration":40,"intensity":1.2}]`;
+      const ta = document.createElement('textarea');
+      ta.value = prompt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Brief copié ! Colle-le dans le chat.');
+    });
+    document.getElementById('btn-toggle-import-plan').addEventListener('click', () => {
+      document.getElementById('ai-import-panel').classList.toggle('hidden');
+    });
+    document.getElementById('btn-apply-ai-json').addEventListener('click', () => {
+      try {
+        const raw = document.getElementById('ai-plan-json').value.trim();
+        const items = JSON.parse(raw);
+        if (!Array.isArray(items) || !items.length) throw new Error('Le JSON doit être un tableau non vide.');
+        state.program = items.map((it, idx) => ({
+          id: 'ai-' + Date.now() + '-' + idx,
+          day: String(it.day || 'Jour ' + (idx + 1)),
+          title: String(it.title || 'Séance'),
+          type: SPORT_META[it.type] ? it.type : 'bike',
+          duration: Math.max(5, Number(it.duration || 40)),
+          intensity: Number(it.intensity || 1.2),
+          done: false
+        }));
+        document.getElementById('ai-import-panel').classList.add('hidden');
+        document.getElementById('ai-plan-json').value = '';
+        saveState(); render(); showToast('Plan IA chargé avec succès !');
+      } catch (err) {
+        showToast('JSON invalide : ' + err.message);
+      }
+    });
+
+    // Synchronisation API Strava
+    document.getElementById('btn-sync-strava').addEventListener('click', async () => {
+      const st = state.settings.strava || {};
+      let token = st.accessToken;
+      try {
+        showToast('Synchronisation Strava en cours...');
+        if (!token && st.clientId && st.clientSecret && st.refreshToken) {
+          const authRes = await fetch('https://www.strava.com/oauth/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              client_id: st.clientId,
+              client_secret: st.clientSecret,
+              refresh_token: st.refreshToken,
+              grant_type: 'refresh_token'
+            })
+          });
+          const authData = await authRes.json();
+          if (!authRes.ok || !authData.access_token) throw new Error(authData.message || 'Échec du rafraîchissement du token');
+          token = authData.access_token;
+          state.settings.strava.accessToken = token;
+          saveState();
+        }
+        if (!token) {
+          showToast('Configure ton token Strava dans Règles');
+          return;
+        }
+        const res = await fetch('https://www.strava.com/api/v3/athlete/activities?per_page=15', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error('Erreur API Strava (' + res.status + ')');
+        const list = await res.json();
+        const existingIds = new Set(state.activities.map(a => String(a.id)));
+        let added = 0;
+        for (const item of list) {
+          const sid = 'strava-' + item.id;
+          if (existingIds.has(sid)) continue;
+          const rawType = String(item.type || item.sport_type || '').toLowerCase();
+          const type = rawType.includes('run') ? 'run'
+            : rawType.includes('weight') || rawType.includes('workout') || rawType.includes('strength') ? 'renfo'
+            : rawType.includes('walk') || rawType.includes('hike') ? 'walk' : 'bike';
+          const duration = Math.max(5, Math.round(Number(item.moving_time || 0) / 60));
+          const date = String(item.start_date_local || item.start_date || '').slice(0, 10) || new Date().toISOString().slice(0, 10);
+          const xp = calcXp(type, duration, 1.1);
+          state.activities.unshift({ id: sid, title: item.name || 'Sortie Strava', type, duration, intensity: 1.1, date, xp });
+          added++;
+        }
+        saveState(); render(); showToast(`Strava : ${added} nouvelle(s) activité(s) !`);
+      } catch (err) {
+        showToast('Strava : ' + err.message);
+      }
     });
 
     // Récompense
@@ -1010,10 +1981,15 @@
 
     // Boss
     document.getElementById('btn-open-boss-modal').addEventListener('click', () => {
+      const defDate = new Date();
+      defDate.setDate(defDate.getDate() + 60);
+      document.getElementById('boss-date').value = defDate.toISOString().slice(0, 10);
       document.getElementById('modal-boss').classList.remove('hidden');
     });
     document.getElementById('btn-save-boss').addEventListener('click', () => {
       const name = document.getElementById('boss-name').value.trim();
+      const battleDate = document.getElementById('boss-date').value || '';
+      const reqLevel = Math.max(1, Number(document.getElementById('boss-level').value || 3));
       const minutes = Math.max(60, Number(document.getElementById('boss-min').value || 240));
       const renfoSessions = Math.max(1, Number(document.getElementById('boss-renfo').value || 2));
       const rewardEuro = Math.max(1, Number(document.getElementById('boss-euro').value || 15));
@@ -1021,9 +1997,14 @@
       const id = 'b-' + Date.now();
       state.bosses.push({
         id, name, emoji: '🔥', focus: 'balance',
+        battleDate, reqLevel,
         rewardXp: rewardEuro * 10, rewardEuro, defeated: false,
         reqStats: { END: 30, FOR: 25, VIT: 20, CON: 25, FRM: 25 },
-        milestones: { minutes, renfoSessions, sessions: Math.max(3, renfoSessions + 1) }
+        milestones: { minutes, renfoSessions, sessions: Math.max(3, renfoSessions + 1) },
+        subBosses: [
+          { id: 'sb-' + id + '-1', name: 'Test intermédiaire 1', reqLevel: Math.max(1, reqLevel - 2), defeated: false },
+          { id: 'sb-' + id + '-2', name: 'Répétition générale', reqLevel: Math.max(1, reqLevel - 1), defeated: false }
+        ]
       });
       state.activeBossId = id;
       document.getElementById('boss-name').value = '';
@@ -1068,6 +2049,16 @@
       a.click();
       URL.revokeObjectURL(url);
     });
+
+    // Interrupteur (slider) Séance du jour : En forme / Light
+    const todayModeToggle = document.getElementById('toggle-today-mode');
+    if (todayModeToggle) {
+      todayModeToggle.addEventListener('change', (e) => {
+        todayFitMode = Boolean(e.target.checked);
+        renderTodayWorkout();
+        showToast(todayFitMode ? 'Mode En forme activé 💪' : 'Mode Light activé 🌿');
+      });
+    }
 
     // Démarrage
     render();
