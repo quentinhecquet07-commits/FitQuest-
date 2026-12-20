@@ -1,0 +1,113 @@
+<!-- ... existing code ... -->
+      function loadState() {
+        const def = defaultState();
+        try {
+          let raw = null;
+          try {
+            raw = localStorage.getItem(STORAGE_KEY);
+          } catch (storageErr) {
+            console.warn('localStorage indisponible dans cet aperçu:', storageErr);
+            return def;
+          }
+          if (!raw) return def;
+          const parsed = JSON.parse(raw);
+<!-- ... existing code ... -->
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Sauvegarde localStorage impossible:', err);
+        }
+      }
+<!-- ... existing code ... -->
+      function render() {
+        try {
+          const fin = computeFinances();
+          const rpg = computeRpgStats();
+          const safeSetText = (id, text) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+          };
+
+          // Niveau & XP
+          safeSetText('level-badge', fin.progress.level);
+<!-- ... existing code ... -->
+          const bossListEl = document.getElementById('boss-list');
+          if (bossListEl) {
+            bossListEl.innerHTML = (state.bosses || []).map(boss => {
+              const isActive = activeBoss && boss.id === activeBoss.id;
+              const ev = evaluateBoss(boss, rpgStatsMap);
+              return `
+                <div class="rounded-2xl p-3.5 border ${isActive ? 'border-rose-500 bg-rose-500/5' : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40'} space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-base">${boss.emoji || '🐉'}</span>
+                        <span class="text-xs font-extrabold">${boss.name}</span>
+                        ${boss.defeated ? '<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 text-[9px] font-extrabold">VAINCU</span>' : ''}
+                      </div>
+                      <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Récompense : +${boss.rewardXp} XP &amp; +${formatEuro(boss.rewardEuro)} € • Prépa ${ev.overallPct}%</p>
+                    </div>
+                    <button type="button" data-select-boss="${boss.id}" class="px-2 py-1 rounded-lg text-[10px] font-bold ${isActive ? 'bg-rose-500 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
+                      ${isActive ? 'Actif' : 'Cibler'}
+                    </button>
+                  </div>
+
+                  <!-- Stats requises vs actuelles -->
+                  <div class="grid grid-cols-5 gap-1">
+                    ${ev.statChecks.map(sc => `
+                      <div class="rounded-lg px-1 py-1 text-center border ${sc.ok ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500' : 'border-slate-200 dark:border-slate-700 text-slate-400'}">
+                        <div class="text-[9px] font-extrabold">${sc.key}</div>
+                        <div class="text-[9px] font-bold">${sc.current}/${sc.req}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+
+                  <!-- Jauges objectifs intermédiaires -->
+                  <div class="space-y-1.5 text-[10px] font-semibold">
+                    <div>
+                      <div class="flex justify-between mb-0.5"><span>Volume (${ev.totalMin}/${ev.m.minutes} min)</span><span>${ev.minPct}%</span></div>
+                      <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-sky-500" style="width:${ev.minPct}%"></div></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div>
+                        <div class="flex justify-between mb-0.5"><span>Renfo (${ev.renfoCount}/${ev.m.renfoSessions})</span><span>${ev.renfoPct}%</span></div>
+                        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:${ev.renfoPct}%"></div></div>
+                      </div>
+                      <div>
+                        <div class="flex justify-between mb-0.5"><span>Séances (${ev.sessionCount}/${ev.m.sessions})</span><span>${ev.sessPct}%</span></div>
+                        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-amber-500" style="width:${ev.sessPct}%"></div></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  ${!boss.defeated ? `
+                    <button type="button" data-fight-boss="${boss.id}" ${ev.readyToFight ? '' : 'disabled'} class="w-full py-2 rounded-xl text-[11px] font-extrabold transition ${ev.readyToFight ? 'bg-rose-500 hover:bg-rose-400 text-white shadow-sm' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'}">
+                      ${ev.readyToFight ? '⚔️ Affronter le Boss (Objectifs validés)' : '🔒 Complète les jalons & stats pour affronter'}
+                    </button>
+                  ` : ''}
+                </div>
+              `;
+            }).join('');
+          }
+
+          // Cagnotte
+<!-- ... existing code ... -->
+          renderHistory();
+        } catch (err) {
+          console.error('Erreur de rendu FitQuest:', err);
+          showToast('Erreur d’affichage : vérifie la console.');
+        }
+      }
+<!-- ... existing code ... -->
+      // Initialisation
+      document.addEventListener('DOMContentLoaded', () => {
+        try {
+          applyTheme(state.theme);
+          checkWeeklyInactivityPenalty();
+          render();
+        } catch (err) {
+          console.error('Erreur initialisation FitQuest:', err);
+        }
+      });
+<!-- ... existing code ... -->
