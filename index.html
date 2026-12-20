@@ -34,6 +34,10 @@
       pointer-events: none;
       animation: confettiFall 2.4s ease-in forwards;
     }
+    @keyframes breathPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-24 antialiased">
@@ -387,17 +391,92 @@
       </div>
     </section>
 
+    <!-- ONGLET 7 : RÉCUPÉRATION & HERBIER ZEN -->
+    <section id="tab-recovery" class="hidden space-y-3">
+      <!-- Guide de respiration animé -->
+      <div class="rounded-3xl p-4 bg-slate-900 border border-teal-500/30 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-black text-teal-300">🧘 Récupération &amp; Souffle</h2>
+            <p class="text-[11px] text-slate-400">Active la synergie <span class="text-emerald-400 font-bold">+25 %</span> (Renfo + Cardio + Récup)</p>
+          </div>
+          <span id="recov-week-badge" class="px-2.5 py-1 rounded-xl bg-teal-500/15 border border-teal-500/40 text-teal-300 text-[10px] font-extrabold">0 cette sem.</span>
+        </div>
+
+        <!-- Choix de la séance de respiration -->
+        <div class="grid grid-cols-3 gap-1.5 text-[10px] font-extrabold">
+          <button type="button" data-breath-preset="coherence" class="breath-preset-btn py-2 px-1 rounded-xl bg-teal-500 text-slate-950">Cohérence<br><span class="font-semibold opacity-80">5-5 • 5m</span></button>
+          <button type="button" data-breath-preset="box" class="breath-preset-btn py-2 px-1 rounded-xl bg-slate-800 text-slate-300">Carrée<br><span class="font-semibold opacity-80">4-4-4-4 • 4m</span></button>
+          <button type="button" data-breath-preset="sleep" class="breath-preset-btn py-2 px-1 rounded-xl bg-slate-800 text-slate-300">Sommeil<br><span class="font-semibold opacity-80">4-7-8 • 3m</span></button>
+        </div>
+
+        <!-- Cercle de respiration interactif -->
+        <div class="flex flex-col items-center justify-center py-4 space-y-3">
+          <div id="breath-circle" class="w-36 h-36 rounded-full bg-teal-500/20 border-2 border-teal-400/70 flex flex-col items-center justify-center transition-transform duration-1000 ease-in-out shadow-lg shadow-teal-500/10">
+            <span id="breath-phase" class="text-sm font-black text-teal-200">Prêt</span>
+            <span id="breath-timer" class="text-2xl font-black text-white mt-0.5">05:00</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-breath-start" class="px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-black transition">
+              Démarrer
+            </button>
+            <button type="button" id="btn-breath-reset" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
+              Reset
+            </button>
+            <button type="button" id="btn-breath-complete" class="px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold transition">
+              Valider (+15 XP)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Autres activités de récupération rapide -->
+      <div class="rounded-3xl p-4 bg-slate-900 border border-slate-800 space-y-2.5">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Soin, Mobilité &amp; Hygiène</h3>
+        <div id="recov-quick-list" class="grid grid-cols-2 gap-2"></div>
+        <!-- Ajout manuel d'une séance de récupération -->
+        <div class="pt-2.5 border-t border-slate-800 space-y-2">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-teal-400">+ Ajouter une séance à la main</div>
+          <div class="grid grid-cols-1 gap-2">
+            <input id="recov-custom-title" type="text" placeholder="Ex: Bain chaud, Yoga doux, Sauna..." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-semibold" />
+            <div class="grid grid-cols-3 gap-2">
+              <input id="recov-custom-dur" type="number" min="1" value="15" placeholder="Min" class="rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs font-semibold" />
+              <input id="recov-custom-xp" type="number" min="1" value="12" placeholder="XP" class="rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs font-semibold" />
+              <input id="recov-custom-date" type="date" class="rounded-xl bg-slate-950 border border-slate-700 px-2 py-2 text-[10px] font-semibold" />
+            </div>
+            <button type="button" id="btn-add-custom-recov" class="w-full py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-black transition">
+              Valider la séance (+1 plante)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Herbier Zen (Pixel Art) -->
+      <div class="rounded-3xl p-4 bg-slate-900 border border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-black">🌿 Herbier Zen</h2>
+            <p class="text-[11px] text-slate-400">Récolte des plantes en récupérant • Bonus à la complétion</p>
+          </div>
+          <span id="herbarium-progress" class="px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold">0/12</span>
+        </div>
+        <div id="herbarium-bonuses" class="grid grid-cols-3 gap-2 text-center text-[10px] font-bold"></div>
+        <div id="herbarium-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Navigation basse -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-slate-950/90 backdrop-blur-md border-t border-slate-800">
-    <div class="max-w-lg mx-auto grid grid-cols-6 px-1.5 py-2 gap-0.5 text-[9px] font-bold">
-      <button type="button" data-tab="dashboard" class="nav-btn py-1.5 rounded-xl text-emerald-400 bg-emerald-500/10">🏠<div class="mt-0.5">Accueil</div></button>
-      <button type="button" data-tab="program" class="nav-btn py-1.5 rounded-xl text-slate-400">📅<div class="mt-0.5">Plan</div></button>
-      <button type="button" data-tab="character" class="nav-btn py-1.5 rounded-xl text-slate-400">🛡️<div class="mt-0.5">Perso</div></button>
-      <button type="button" data-tab="collection" class="nav-btn py-1.5 rounded-xl text-slate-400">👾<div class="mt-0.5">Bestiaire</div></button>
-      <button type="button" data-tab="shop" class="nav-btn py-1.5 rounded-xl text-slate-400">🎁<div class="mt-0.5">Boutique</div></button>
-      <button type="button" data-tab="history" class="nav-btn py-1.5 rounded-xl text-slate-400">📜<div class="mt-0.5">Log</div></button>
+    <div class="max-w-lg mx-auto grid grid-cols-7 px-1.5 py-2.5 gap-1 text-[10px] font-bold">
+      <button type="button" data-tab="dashboard" class="nav-btn py-2.5 rounded-2xl text-emerald-400 bg-emerald-500/10 flex flex-col items-center justify-center"><span class="text-lg leading-none">🏠</span><div class="mt-1">Accueil</div></button>
+      <button type="button" data-tab="program" class="nav-btn py-2.5 rounded-2xl text-slate-400 flex flex-col items-center justify-center"><span class="text-lg leading-none">📅</span><div class="mt-1">Plan</div></button>
+      <button type="button" data-tab="recovery" class="nav-btn py-2.5 rounded-2xl text-slate-400 flex flex-col items-center justify-center"><span class="text-lg leading-none">🧘</span><div class="mt-1">Récup</div></button>
+      <button type="button" data-tab="character" class="nav-btn py-2.5 rounded-2xl text-slate-400 flex flex-col items-center justify-center"><span class="text-lg leading-none">🛡️</span><div class="mt-1">Perso</div></button>
+      <button type="button" data-tab="collection" class="nav-btn py-2.5 rounded-2xl text-slate-400 flex flex-col items-center justify-center"><span class="text-lg leading-none">👾</span><div class="mt-1">Bestiaire</div></button>
+      <button type="button" data-tab="shop" class="nav-btn py-2.5 rounded-2xl text-slate-400 flex flex-col items-center justify-center"><span class="text-lg leading-none">🎁</span><div class="mt-1">Boutique</div></button>
+      <button type="button" data-tab="history" class="nav-btn py-2.5 rounded-2xl text-slate-400 flex flex-col items-center justify-center"><span class="text-lg leading-none">📜</span><div class="mt-1">Log</div></button>
     </div>
   </nav>
 
@@ -685,6 +764,36 @@
       { id: 's003', name: 'Cortana', color: '#38bdf8', accent: '#1d4ed8', rarity: 'secret', euro: 0.50 }
     ];
 
+    const HERBARIUM_DEX = [
+      { id: 'h01', name: 'Thé vert',       color: '#4ade80', accent: '#166534', rarity: 'common',    euro: 0.10 },
+      { id: 'h02', name: 'Menthe fraîche', color: '#34d399', accent: '#065f46', rarity: 'common',    euro: 0.10 },
+      { id: 'h03', name: 'Camomille',      color: '#fde047', accent: '#a16207', rarity: 'common',    euro: 0.10 },
+      { id: 'h04', name: 'Lavande',        color: '#c084fc', accent: '#6b21a8', rarity: 'common',    euro: 0.10 },
+      { id: 'h05', name: 'Eucalyptus',     color: '#5eead4', accent: '#115e59', rarity: 'common',    euro: 0.10 },
+      { id: 'h06', name: 'Bambou zen',     color: '#86efac', accent: '#14532d', rarity: 'common',    euro: 0.10 },
+      { id: 'h07', name: 'Lotus bleu',     color: '#38bdf8', accent: '#075985', rarity: 'rare',      euro: 0.25 },
+      { id: 'h08', name: 'Ginseng doré',   color: '#fbbf24', accent: '#92400e', rarity: 'rare',      euro: 0.25 },
+      { id: 'h09', name: 'Cerisier Zen',   color: '#f9a8d4', accent: '#9d174d', rarity: 'rare',      euro: 0.25 },
+      { id: 'h10', name: 'Orchidée Lune',  color: '#e879f9', accent: '#701a75', rarity: 'rare',      euro: 0.25 },
+      { id: 'h11', name: 'Lotus Céleste',  color: '#7dd3fc', accent: '#1e3a8a', rarity: 'legendary', euro: 0.50 },
+      { id: 'h12', name: 'Arbre de Vie',   color: '#f59e0b', accent: '#78350f', rarity: 'legendary', euro: 0.50 }
+    ];
+
+    const BREATH_PRESETS = {
+      coherence: { label: 'Cohérence cardiaque', durationSec: 300, xp: 15, steps: [{ name: 'Inspire', sec: 5, scale: 1.18 }, { name: 'Expire', sec: 5, scale: 0.85 }] },
+      box:       { label: 'Respiration carrée',  durationSec: 240, xp: 15, steps: [{ name: 'Inspire', sec: 4, scale: 1.18 }, { name: 'Bloque', sec: 4, scale: 1.18 }, { name: 'Expire', sec: 4, scale: 0.85 }, { name: 'Vide', sec: 4, scale: 0.85 }] },
+      sleep:     { label: 'Respiration 4-7-8',   durationSec: 180, xp: 12, steps: [{ name: 'Inspire', sec: 4, scale: 1.18 }, { name: 'Retiens', sec: 7, scale: 1.18 }, { name: 'Expire', sec: 8, scale: 0.85 }] }
+    };
+
+    const RECOVERY_QUICK_ACTIVITIES = [
+      { id: 'rq-mob',   title: 'Mobilité & Étirements', emoji: '🤸', duration: 10, xp: 12 },
+      { id: 'rq-cold',  title: 'Douche froide',         emoji: '❄️', duration: 3,  xp: 10 },
+      { id: 'rq-roll',  title: 'Automassage / Rouleau', emoji: '💆', duration: 10, xp: 12 },
+      { id: 'rq-nap',   title: 'Sieste flash',          emoji: '😴', duration: 20, xp: 15 },
+      { id: 'rq-water', title: 'Hydratation 2L+',       emoji: '💧', duration: 1,  xp: 8 },
+      { id: 'rq-sleep', title: 'Sommeil 7h30+',         emoji: '🌙', duration: 1,  xp: 10 }
+    ];
+
     const RARITY_META = {
       common:    { label: 'Commun',     euro: 0.10, setBonus: 2.00,  probPerMin: 0.08,  badge: 'bg-slate-700 text-slate-200', border: 'border-slate-700' },
       rare:      { label: 'Rare',       euro: 0.30, setBonus: 5.00,  probPerMin: 0.025, badge: 'bg-sky-500/20 text-sky-300', border: 'border-sky-500/50' },
@@ -737,6 +846,9 @@
         easterEggs: { zelda: false, halo: false, korok: false },
         collection: {},
         collectionBonusesClaimed: { common: false, rare: false, legendary: false },
+        recoveryLogs: [],
+        herbarium: {},
+        herbariumBonusesClaimed: { common: false, rare: false, legendary: false },
         bossTrophies: [],
         activeBossId: 'b-1',
         bosses: [
@@ -807,6 +919,12 @@
     let draggedProgId = null;
     let todayFitMode = true;
     let selectedBossEmoji = '🐉';
+    let currentBreathPreset = 'coherence';
+    let breathInterval = null;
+    let breathRunning = false;
+    let breathRemainingSec = BREATH_PRESETS.coherence.durationSec;
+    let breathStepIdx = 0;
+    let breathStepElapsed = 0;
 
     function formatEuro(v) { return Number(v || 0).toFixed(2).replace('.', ','); }
 
@@ -869,6 +987,21 @@
         <rect x="3" y="5" width="2" height="1" fill="${a}"/>
         <rect x="2" y="6" width="1" height="1" fill="${a}"/>
         <rect x="5" y="6" width="1" height="1" fill="${a}"/>
+      </svg>`;
+    }
+
+    function getPlantPixelSvg(p, cls = 'w-10 h-10') {
+      const c = p.color || '#4ade80';
+      const a = p.accent || '#166534';
+      return `<svg viewBox="0 0 8 8" class="${cls} pixel-art mx-auto" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="1" width="2" height="1" fill="${c}"/>
+        <rect x="2" y="2" width="4" height="2" fill="${c}"/>
+        <rect x="3" y="2" width="2" height="1" fill="#fef9c3"/>
+        <rect x="3" y="4" width="2" height="1" fill="${a}"/>
+        <rect x="1" y="4" width="2" height="1" fill="#22c55e"/>
+        <rect x="5" y="4" width="2" height="1" fill="#22c55e"/>
+        <rect x="2" y="5" width="4" height="2" fill="#b45309"/>
+        <rect x="3" y="7" width="2" height="1" fill="#78350f"/>
       </svg>`;
     }
 
@@ -966,7 +1099,8 @@
 
     function computeFinances() {
       const activityXp = state.activities.reduce((s, a) => s + Number(a.xp || 0), 0);
-      const totalXp = Math.max(0, activityXp + Number(state.bonusXp || 0));
+      const recoveryXp = (state.recoveryLogs || []).reduce((s, r) => s + Number(r.xp || 0), 0);
+      const totalXp = Math.max(0, activityXp + recoveryXp + Number(state.bonusXp || 0));
       const progress = computeLevelFromXp(totalXp);
       const earnedFromXp = totalXp / Number(state.settings.xpPerEuro || 100);
       const earnedFromLevels = (progress.level - 1) * Number(state.settings.levelBonusEuro || 0);
@@ -975,12 +1109,16 @@
 
       const thisWeek = getWeekStart();
       const weekActs = state.activities.filter(a => getWeekStart(a.date) === thisWeek);
+      const weekRecovs = (state.recoveryLogs || []).filter(r => getWeekStart(r.date) === thisWeek);
       const weekMinutes = weekActs.reduce((s, a) => s + Number(a.duration || 0), 0);
       const hasRenfo = weekActs.some(a => a.type === 'renfo');
-      const hasBike = weekActs.some(a => a.type === 'bike');
-      const synergy = hasRenfo && hasBike;
+      const hasCardio = weekActs.some(a => a.type === 'bike' || a.type === 'run');
+      const hasRecov = weekRecovs.length > 0;
+      const synergy = hasRenfo && hasCardio;
+      const fullSynergy = synergy && hasRecov;
+      const synergyPct = fullSynergy ? 25 : (synergy ? 20 : 0);
 
-      return { totalXp, progress, totalEarned, balance, weekActs, weekMinutes, synergy };
+      return { totalXp, progress, totalEarned, balance, weekActs, weekRecovs, weekMinutes, synergy, fullSynergy, synergyPct };
     }
 
     function computeRpgStats() {
@@ -1132,6 +1270,52 @@
       return { caught, totalEuro, bonusMsg };
     }
 
+    function rollPlantForRecovery() {
+      const r = Math.random();
+      let rarity = 'common';
+      if (r < 0.08) rarity = 'legendary';
+      else if (r < 0.30) rarity = 'rare';
+      const pool = HERBARIUM_DEX.filter(p => p.rarity === rarity);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (!pick) return { plant: null, bonusMsg: '' };
+      if (!state.herbarium) state.herbarium = {};
+      state.herbarium[pick.id] = (state.herbarium[pick.id] || 0) + 1;
+      state.bonusEuro = Number(state.bonusEuro || 0) + pick.euro;
+      if (rarity === 'legendary') haptic([50, 30, 100]);
+
+      if (!state.herbariumBonusesClaimed) state.herbariumBonusesClaimed = { common: false, rare: false, legendary: false };
+      let bonusMsg = '';
+      ['common', 'rare', 'legendary'].forEach(rar => {
+        if (state.herbariumBonusesClaimed[rar]) return;
+        const list = HERBARIUM_DEX.filter(p => p.rarity === rar);
+        if (list.every(p => (state.herbarium[p.id] || 0) > 0)) {
+          state.herbariumBonusesClaimed[rar] = true;
+          const b = rar === 'legendary' ? 5.00 : rar === 'rare' ? 3.00 : 1.50;
+          state.bonusEuro = Number(state.bonusEuro || 0) + b;
+          bonusMsg += ` 🌿 Herbier ${RARITY_META[rar].label} complet (+${formatEuro(b)} €) !`;
+        }
+      });
+      return { plant: pick, bonusMsg };
+    }
+
+    function logRecoveryActivity(title, xp, duration = 5, dateStr = null) {
+      if (!Array.isArray(state.recoveryLogs)) state.recoveryLogs = [];
+      const today = dateStr || new Date().toISOString().slice(0, 10);
+      const roll = rollPlantForRecovery();
+      state.recoveryLogs.unshift({
+        id: 'rec-' + Date.now(),
+        title,
+        xp,
+        duration,
+        date: today,
+        plant: roll.plant ? { id: roll.plant.id, name: roll.plant.name } : null
+      });
+      saveState();
+      render();
+      const plantTxt = roll.plant ? ` • 🌿 ${roll.plant.name} (+${formatEuro(roll.plant.euro)}€)` : '';
+      showToast(`🧘 ${title} : +${xp} XP${plantTxt}${roll.bonusMsg}`);
+    }
+
     function applyComebackIfInactive() {
       if (Number(state.inactiveWeeks || 0) >= 2) {
         state.inactiveWeeks = 0;
@@ -1185,8 +1369,8 @@
         setTxt('dash-week-minutes', fin.weekMinutes);
         const synEl = document.getElementById('dash-synergy');
         if (synEl) {
-          synEl.textContent = fin.synergy ? 'Synergie +20%' : 'Synergie off';
-          synEl.className = fin.synergy ? 'text-emerald-400 font-bold' : 'text-slate-500';
+          synEl.textContent = fin.fullSynergy ? 'Synergie +25% (Récup✓)' : fin.synergy ? 'Synergie +20%' : 'Synergie off';
+          synEl.className = fin.fullSynergy ? 'text-teal-300 font-extrabold' : fin.synergy ? 'text-emerald-400 font-bold' : 'text-slate-500';
         }
 
         renderTodayWorkout();
@@ -1377,6 +1561,7 @@
         if (histEl) histEl.innerHTML = state.activities.length ? state.activities.map(a => activityRowHtml(a, true)).join('') : '<p class="text-xs text-slate-500">Aucune activité pour le moment.</p>';
 
         renderCollection();
+        renderRecovery(fin);
       } catch (err) {
         const b = document.getElementById('error-banner');
         if (b) { b.classList.remove('hidden'); b.firstElementChild.textContent = 'Erreur : ' + err.message; }
@@ -1524,6 +1709,83 @@
       grid.innerHTML = html || '<p class="col-span-3 text-xs text-slate-500 text-center py-4">Aucun monstre secret débloqué pour le moment.</p>';
     }
 
+    function renderRecovery(fin) {
+      const badge = document.getElementById('recov-week-badge');
+      if (badge && fin) badge.textContent = `${fin.weekRecovs.length} cette sem.`;
+
+      const customDate = document.getElementById('recov-custom-date');
+      if (customDate && !customDate.value) customDate.value = new Date().toISOString().slice(0, 10);
+
+      const quickList = document.getElementById('recov-quick-list');
+      if (quickList) {
+        quickList.innerHTML = RECOVERY_QUICK_ACTIVITIES.map(rq => `
+          <button type="button" data-quick-recov="${rq.id}" class="rounded-2xl p-3 bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 text-left space-y-1 transition active:scale-95">
+            <div class="flex items-center justify-between">
+              <span class="text-lg">${rq.emoji}</span>
+              <span class="text-[10px] font-extrabold text-teal-300">+${rq.xp} XP</span>
+            </div>
+            <div class="text-[11px] font-extrabold leading-tight">${rq.title}</div>
+            <div class="text-[9px] text-slate-400 font-semibold">${rq.duration} min • +1 plante</div>
+          </button>
+        `).join('');
+      }
+
+      const herb = state.herbarium || {};
+      const ownedCount = HERBARIUM_DEX.filter(p => (herb[p.id] || 0) > 0).length;
+      const progEl = document.getElementById('herbarium-progress');
+      if (progEl) progEl.textContent = `${ownedCount}/${HERBARIUM_DEX.length}`;
+
+      const bonusEl = document.getElementById('herbarium-bonuses');
+      if (bonusEl) {
+        const bonusVals = { common: 1.50, rare: 3.00, legendary: 5.00 };
+        bonusEl.innerHTML = ['common', 'rare', 'legendary'].map(rar => {
+          const rm = RARITY_META[rar];
+          const list = HERBARIUM_DEX.filter(p => p.rarity === rar);
+          const got = list.filter(p => (herb[p.id] || 0) > 0).length;
+          const claimed = state.herbariumBonusesClaimed && state.herbariumBonusesClaimed[rar];
+          return `<div class="rounded-2xl p-2 bg-slate-950/70 border ${claimed ? 'border-emerald-500/50' : 'border-slate-800'}"><div class="${claimed ? 'text-emerald-400' : 'text-slate-300'}">${rm.label}</div><div class="text-xs font-black mt-0.5">${got}/${list.length}</div><div class="text-[9px] text-amber-400 mt-0.5">${claimed ? 'Bonus pris ✓' : `+${formatEuro(bonusVals[rar])}€`}</div></div>`;
+        }).join('');
+      }
+
+      const grid = document.getElementById('herbarium-grid');
+      if (grid) {
+        grid.innerHTML = HERBARIUM_DEX.map(p => {
+          const count = herb[p.id] || 0;
+          const rm = RARITY_META[p.rarity];
+          const isCommon = p.rarity === 'common';
+          const showSprite = count > 0 || isCommon;
+          const spriteCls = count > 0 ? '' : (isCommon ? 'grayscale opacity-45' : 'brightness-0 opacity-25');
+          return `
+            <div class="rounded-2xl p-2.5 border ${count ? rm.border + ' bg-slate-950/80' : 'border-slate-800/80 bg-slate-950/40'} text-center space-y-1">
+              <div class="${spriteCls}">${getPlantPixelSvg(p, 'w-10 h-10')}</div>
+              <div class="text-[10px] font-extrabold truncate">${showSprite ? p.name : 'Inconnue'}</div>
+              <div class="flex items-center justify-center gap-1">
+                <span class="px-1.5 py-0.5 rounded text-[8px] font-bold ${rm.badge}">${rm.label}</span>
+                ${count ? `<span class="text-[9px] font-black text-emerald-400">×${count}</span>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function updateBreathUi() {
+      const m = String(Math.floor(breathRemainingSec / 60)).padStart(2, '0');
+      const s = String(breathRemainingSec % 60).padStart(2, '0');
+      const tEl = document.getElementById('breath-timer');
+      if (tEl) tEl.textContent = `${m}:${s}`;
+    }
+
+    function stopBreathTimer() {
+      clearInterval(breathInterval);
+      breathInterval = null;
+      breathRunning = false;
+      const startBtn = document.getElementById('btn-breath-start');
+      if (startBtn) startBtn.textContent = 'Démarrer';
+      const circle = document.getElementById('breath-circle');
+      if (circle) circle.style.transform = 'scale(1)';
+    }
+
     function activityRowHtml(a, withDelete) {
       const meta = SPORT_META[a.type] || SPORT_META.bike;
       const catchesHtml = Array.isArray(a.catches) && a.catches.length
@@ -1654,13 +1916,13 @@
 
     function switchTab(tab) {
       currentTab = tab;
-      ['dashboard', 'program', 'character', 'collection', 'shop', 'history'].forEach(t => {
+      ['dashboard', 'program', 'recovery', 'character', 'collection', 'shop', 'history'].forEach(t => {
         const el = document.getElementById('tab-' + t);
         if (el) el.classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tab;
-        btn.className = `nav-btn py-1.5 rounded-xl ${active ? 'text-emerald-400 bg-emerald-500/10' : 'text-slate-400'}`;
+        btn.className = `nav-btn py-2.5 rounded-2xl flex flex-col items-center justify-center ${active ? 'text-emerald-400 bg-emerald-500/10' : 'text-slate-400'}`;
       });
     }
 
@@ -1768,6 +2030,28 @@
       if (collFilterBtn) { currentCollFilter = collFilterBtn.dataset.collFilter; renderCollection(); return; }
       const filterBtn = e.target.closest('[data-shop-filter]');
       if (filterBtn) { currentShopFilter = filterBtn.dataset.shopFilter; render(); return; }
+
+      const breathPresetBtn = e.target.closest('[data-breath-preset]');
+      if (breathPresetBtn) {
+        stopBreathTimer();
+        currentBreathPreset = breathPresetBtn.dataset.breathPreset;
+        breathRemainingSec = BREATH_PRESETS[currentBreathPreset].durationSec;
+        breathStepIdx = 0; breathStepElapsed = 0;
+        document.querySelectorAll('.breath-preset-btn').forEach(b => {
+          const active = b.dataset.breathPreset === currentBreathPreset;
+          b.className = `breath-preset-btn py-2 px-1 rounded-xl ${active ? 'bg-teal-500 text-slate-950' : 'bg-slate-800 text-slate-300'}`;
+        });
+        document.getElementById('breath-phase').textContent = 'Prêt';
+        updateBreathUi();
+        return;
+      }
+
+      const quickRecovBtn = e.target.closest('[data-quick-recov]');
+      if (quickRecovBtn) {
+        const rq = RECOVERY_QUICK_ACTIVITIES.find(x => x.id === quickRecovBtn.dataset.quickRecov);
+        if (rq) logRecoveryActivity(rq.title, rq.xp, rq.duration);
+        return;
+      }
 
       const buyBtn = e.target.closest('[data-buy-reward]');
       if (buyBtn) {
@@ -2168,6 +2452,71 @@
         showToast(todayFitMode ? 'Mode En forme activé 💪' : 'Mode Light activé 🌿');
       });
     }
+
+    document.getElementById('btn-breath-start').addEventListener('click', () => {
+      if (breathRunning) { stopBreathTimer(); return; }
+      const preset = BREATH_PRESETS[currentBreathPreset];
+      breathRunning = true;
+      document.getElementById('btn-breath-start').textContent = 'Pause';
+      const circle = document.getElementById('breath-circle');
+      const phaseEl = document.getElementById('breath-phase');
+      const applyStep = () => {
+        const st = preset.steps[breathStepIdx];
+        if (phaseEl) phaseEl.textContent = st.name;
+        if (circle) circle.style.transform = `scale(${st.scale})`;
+      };
+      applyStep();
+      breathInterval = setInterval(() => {
+        breathRemainingSec -= 1;
+        breathStepElapsed += 1;
+        const st = preset.steps[breathStepIdx];
+        if (breathStepElapsed >= st.sec) {
+          breathStepElapsed = 0;
+          breathStepIdx = (breathStepIdx + 1) % preset.steps.length;
+          applyStep();
+        }
+        if (breathRemainingSec <= 0) {
+          stopBreathTimer();
+          breathRemainingSec = preset.durationSec;
+          updateBreathUi();
+          if (phaseEl) phaseEl.textContent = 'Terminé !';
+          logRecoveryActivity(preset.label, preset.xp, Math.round(preset.durationSec / 60));
+          return;
+        }
+        updateBreathUi();
+      }, 1000);
+    });
+
+    document.getElementById('btn-breath-reset').addEventListener('click', () => {
+      stopBreathTimer();
+      breathRemainingSec = BREATH_PRESETS[currentBreathPreset].durationSec;
+      breathStepIdx = 0; breathStepElapsed = 0;
+      document.getElementById('breath-phase').textContent = 'Prêt';
+      updateBreathUi();
+    });
+
+    document.getElementById('btn-breath-complete').addEventListener('click', () => {
+      const preset = BREATH_PRESETS[currentBreathPreset];
+      stopBreathTimer();
+      breathRemainingSec = preset.durationSec;
+      breathStepIdx = 0; breathStepElapsed = 0;
+      document.getElementById('breath-phase').textContent = 'Prêt';
+      updateBreathUi();
+      logRecoveryActivity(preset.label, preset.xp, Math.round(preset.durationSec / 60));
+    });
+
+    document.getElementById('btn-add-custom-recov').addEventListener('click', () => {
+      const titleInput = document.getElementById('recov-custom-title');
+      const durInput = document.getElementById('recov-custom-dur');
+      const xpInput = document.getElementById('recov-custom-xp');
+      const dateInput = document.getElementById('recov-custom-date');
+      const title = (titleInput && titleInput.value.trim()) || 'Récupération libre';
+      const duration = Math.max(1, Number((durInput && durInput.value) || 15));
+      const xp = Math.max(1, Number((xpInput && xpInput.value) || 12));
+      const date = (dateInput && dateInput.value) || new Date().toISOString().slice(0, 10);
+      logRecoveryActivity(title, xp, duration, date);
+      if (titleInput) titleInput.value = '';
+    });
 
     render();
   </script>
