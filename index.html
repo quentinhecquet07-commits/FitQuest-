@@ -168,56 +168,6 @@
           </div>
         </div>
 
-        <!-- Guide & Explication du programme de reprise (repliable) -->
-        <div id="plan-guide-panel" class="hidden rounded-2xl p-3.5 bg-slate-950/80 border border-sky-500/40 space-y-3 text-[11px]">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-xs font-black text-sky-300">📖 Guide du programme de reprise</h3>
-            <button type="button" id="btn-close-guide" class="text-[10px] font-bold text-slate-400 hover:text-white">Fermer ✕</button>
-          </div>
-          <p class="text-slate-300 leading-relaxed">
-            Objectif n°1 : <strong class="text-white">la constance et la régularité</strong> (modèle polarisé 80/20), sans chercher le volume excessif. Ce plan valorise ton acquis actuel en course à pied (<strong class="text-emerald-300">20 min sans douleur avec 1-2 min de marche</strong>).
-          </p>
-          <div class="space-y-1.5 rounded-xl p-2.5 bg-slate-900/90 border border-slate-800">
-            <div class="text-[10px] font-extrabold uppercase text-amber-400">🛡️ Gestion de tes contraintes</div>
-            <ul class="list-disc list-inside text-slate-300 space-y-1 leading-snug">
-              <li><strong>Essuie-glace (TFL) :</strong> pas de test demi-Cooper ; endurance Z2 facile, paliers doux et renfo du <em>moyen fessier</em> le mardi.</li>
-              <li><strong>Épaule gauche :</strong> pas de max tractions ; test mobilité/gainage doux et renfo centré sur le bas du corps.</li>
-              <li><strong>Sans vélo (23 déc – 1er janv) :</strong> remplace le dimanche par <strong>45 à 50 min de marche active</strong> Z1-Z2.</li>
-            </ul>
-          </div>
-          <div class="space-y-1.5">
-            <div class="text-[10px] font-extrabold uppercase text-sky-300">📊 Progression S1 → S3</div>
-            <div class="overflow-x-auto rounded-xl border border-slate-800">
-              <table class="w-full text-left text-[10px]">
-                <thead class="bg-slate-900 text-slate-400 font-extrabold">
-                  <tr>
-                    <th class="px-2 py-1.5">Sem.</th>
-                    <th class="px-2 py-1.5">Mar (Renfo)</th>
-                    <th class="px-2 py-1.5">Jeu (CAP)</th>
-                    <th class="px-2 py-1.5">Sam (Combiné)</th>
-                    <th class="px-2 py-1.5">Dim (Vélo)</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-800/80 text-slate-200">
-                  <tr>
-                    <td class="px-2 py-1.5 font-black text-emerald-400">S1</td>
-                    <td class="px-2 py-1.5">40m TFL/mob</td>
-                    <td class="px-2 py-1.5">30m (20'/2'/8')</td>
-                    <td class="px-2 py-1.5">35m 8'/1' + 25m</td>
-                    <td class="px-2 py-1.5">60m (ou 45m M)</td>
-                  </tr>
-                  <tr>
-                    <td class="px-2 py-1.5 font-black text-sky-400">S2</td>
-                    <td class="px-2 py-1.5">45m consol.</td>
-                    <td class="px-2 py-1.5">35m cont. Z2</td>
-                    <td class="px-2 py-1.5">40m 10'/1' + 20m</td>
-                    <td class="px-2 py-1.5">60m (ou 50m M)</td>
-                  </tr>
-                  <tr>
-                    <td class="px-2 py-1.5 font-black text-violet-400">S3</td>
-                    <td class="px-2 py-1.5">45m bilan</td>
-                    <td class="px-2 py-1.5">40m cont. Z2</td>
-                    <td class="px-2 py-1.5">45m 12'/1' + 20m</td>
         <!-- Guide & Explication du programme actif (dynamique & repliable) -->
         <div id="plan-guide-panel" class="hidden rounded-2xl p-3.5 bg-slate-950/80 border border-sky-500/40 space-y-3 text-[11px]">
           <div class="flex items-center justify-between gap-2">
@@ -1420,12 +1370,28 @@
       const p = state.program.find(x => x.id === progId);
       if (!p || !p.done) return;
       let reverted = { xp: 0, euro: 0, count: 0 };
+      let idx = -1;
       if (p.linkedActivityId) {
-        const idx = state.activities.findIndex(a => a.id === p.linkedActivityId);
-        if (idx !== -1) {
-          reverted = revertActivityGains(state.activities[idx]);
-          state.activities.splice(idx, 1);
-        }
+        idx = state.activities.findIndex(a => a.id === p.linkedActivityId);
+      }
+      // Fallback si la séance a été validée avant l'ajout de linkedActivityId
+      if (idx === -1) {
+        const today = new Date().toISOString().slice(0, 10);
+        idx = state.activities.findIndex(a =>
+          a.type === p.type &&
+          (a.title === p.title || a.title === `${p.title} (light)`) &&
+          a.date === today
+        );
+      }
+      if (idx === -1) {
+        idx = state.activities.findIndex(a =>
+          a.type === p.type &&
+          (a.title === p.title || a.title === `${p.title} (light)`)
+        );
+      }
+      if (idx !== -1) {
+        reverted = revertActivityGains(state.activities[idx]);
+        state.activities.splice(idx, 1);
       }
       p.done = false;
       p.linkedActivityId = null;
