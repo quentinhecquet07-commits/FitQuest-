@@ -156,6 +156,9 @@
             <p class="text-[11px] text-slate-400">Renfo valorisé ×<span id="prog-renfo-mult">2.0</span> pour booster ton XP</p>
           </div>
           <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-toggle-guide" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[11px] font-extrabold">
+              📖 Guide
+            </button>
             <button type="button" id="btn-toggle-gen" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold">
               ⚙️ Auto
             </button>
@@ -163,6 +166,65 @@
               🤖 IA
             </button>
           </div>
+        </div>
+
+        <!-- Guide & Explication du programme de reprise (repliable) -->
+        <div id="plan-guide-panel" class="hidden rounded-2xl p-3.5 bg-slate-950/80 border border-sky-500/40 space-y-3 text-[11px]">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-black text-sky-300">📖 Guide du programme de reprise</h3>
+            <button type="button" id="btn-close-guide" class="text-[10px] font-bold text-slate-400 hover:text-white">Fermer ✕</button>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            Objectif n°1 : <strong class="text-white">la constance et la régularité</strong> (modèle polarisé 80/20), sans chercher le volume excessif. Ce plan valorise ton acquis actuel en course à pied (<strong class="text-emerald-300">20 min sans douleur avec 1-2 min de marche</strong>).
+          </p>
+          <div class="space-y-1.5 rounded-xl p-2.5 bg-slate-900/90 border border-slate-800">
+            <div class="text-[10px] font-extrabold uppercase text-amber-400">🛡️ Gestion de tes contraintes</div>
+            <ul class="list-disc list-inside text-slate-300 space-y-1 leading-snug">
+              <li><strong>Essuie-glace (TFL) :</strong> pas de test demi-Cooper ; endurance Z2 facile, paliers doux et renfo du <em>moyen fessier</em> le mardi.</li>
+              <li><strong>Épaule gauche :</strong> pas de max tractions ; test mobilité/gainage doux et renfo centré sur le bas du corps.</li>
+              <li><strong>Sans vélo (23 déc – 1er janv) :</strong> remplace le dimanche par <strong>45 à 50 min de marche active</strong> Z1-Z2.</li>
+            </ul>
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-[10px] font-extrabold uppercase text-sky-300">📊 Progression S1 → S3</div>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+              <table class="w-full text-left text-[10px]">
+                <thead class="bg-slate-900 text-slate-400 font-extrabold">
+                  <tr>
+                    <th class="px-2 py-1.5">Sem.</th>
+                    <th class="px-2 py-1.5">Mar (Renfo)</th>
+                    <th class="px-2 py-1.5">Jeu (CAP)</th>
+                    <th class="px-2 py-1.5">Sam (Combiné)</th>
+                    <th class="px-2 py-1.5">Dim (Vélo)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80 text-slate-200">
+                  <tr>
+                    <td class="px-2 py-1.5 font-black text-emerald-400">S1</td>
+                    <td class="px-2 py-1.5">40m TFL/mob</td>
+                    <td class="px-2 py-1.5">30m (20'/2'/8')</td>
+                    <td class="px-2 py-1.5">35m 8'/1' + 25m</td>
+                    <td class="px-2 py-1.5">60m (ou 45m M)</td>
+                  </tr>
+                  <tr>
+                    <td class="px-2 py-1.5 font-black text-sky-400">S2</td>
+                    <td class="px-2 py-1.5">45m consol.</td>
+                    <td class="px-2 py-1.5">35m cont. Z2</td>
+                    <td class="px-2 py-1.5">40m 10'/1' + 20m</td>
+                    <td class="px-2 py-1.5">60m (ou 50m M)</td>
+                  </tr>
+                  <tr>
+                    <td class="px-2 py-1.5 font-black text-violet-400">S3</td>
+                    <td class="px-2 py-1.5">45m bilan</td>
+                    <td class="px-2 py-1.5">40m cont. Z2</td>
+                    <td class="px-2 py-1.5">45m 12'/1' + 20m</td>
+        <!-- Guide & Explication du programme actif (dynamique & repliable) -->
+        <div id="plan-guide-panel" class="hidden rounded-2xl p-3.5 bg-slate-950/80 border border-sky-500/40 space-y-3 text-[11px]">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="plan-guide-title" class="text-xs font-black text-sky-300">📖 Guide du programme actif</h3>
+            <button type="button" id="btn-close-guide" class="text-[10px] font-bold text-slate-400 hover:text-white">Fermer ✕</button>
+          </div>
+          <div id="plan-guide-content" class="space-y-3"></div>
         </div>
 
         <!-- Bandeau Boss actif lié au Plan -->
@@ -928,6 +990,7 @@
         herbarium: {},
         herbariumBonusesClaimed: { common: false, rare: false, legendary: false },
         bossTrophies: [],
+        programGuide: null,
         activeBossId: 'b-1',
         bosses: [
           {
@@ -1739,6 +1802,8 @@
       });
       ['week', 'month', 'goal'].forEach(v => { const el = document.getElementById('plan-view-' + v); if (el) el.classList.toggle('hidden', v !== currentPlanView); });
 
+      renderPlanGuide(activeBoss);
+
       const weekGrid = document.getElementById('plan-week-grid');
       if (weekGrid) {
         weekGrid.innerHTML = WEEK_DAYS.map(day => {
@@ -1816,6 +1881,88 @@
           </div>
         `;
       }
+    }
+
+    function buildDynamicGuideFromProgram(program, meta = {}) {
+      const weeks = Array.from(new Set(program.map(p => Number(p.week || 1)))).sort((a, b) => a - b);
+      const totalMinW1 = program.filter(p => Number(p.week || 1) === (weeks[0] || 1)).reduce((s, p) => s + Number(p.duration || 0), 0);
+      const h = Math.floor(totalMinW1 / 60), m = totalMinW1 % 60;
+      const volLabel = h > 0 ? `${h}h${m ? String(m).padStart(2, '0') : ''}` : `${m} min`;
+      const sportsPresent = Array.from(new Set(program.map(p => (SPORT_META[p.type] || SPORT_META.bike).label)));
+      const sourceLabel = meta.source === 'ia' ? 'Coach IA' : meta.source === 'auto' ? `Auto (${meta.method || 'standard'})` : 'Programme actif';
+      return {
+        title: `📖 Guide — ${meta.title || sourceLabel}`,
+        summary: meta.summary || `Plan de <strong>${program.length} séance(s)</strong> sur <strong>${weeks.length} semaine(s)</strong> (volume S${weeks[0] || 1} : <strong>${volLabel}</strong>). Sports : <strong>${sportsPresent.join(', ')}</strong>.`,
+        constraints: Array.isArray(meta.constraints) && meta.constraints.length
+          ? meta.constraints
+          : [
+              'Écoute tes sensations : privilégie toujours la régularité et l’absence de douleur.',
+              'Les séances d’intensité peuvent être passées en mode <strong>Light (-40%)</strong> depuis l’accueil.'
+            ],
+        tip: meta.tip || 'Astuce : clique sur une séance dans la vue <strong>Mois</strong> pour voir son protocole détaillé, ou glisse-dépose pour changer son jour.'
+      };
+    }
+
+    function renderPlanGuide(activeBoss) {
+      const titleEl = document.getElementById('plan-guide-title');
+      const contentEl = document.getElementById('plan-guide-content');
+      if (!contentEl) return;
+      const guide = state.programGuide || buildDynamicGuideFromProgram(state.program, {
+        title: activeBoss ? `Cap sur ${activeBoss.name}` : 'Programme actif'
+      });
+      if (titleEl) titleEl.textContent = guide.title || '📖 Guide du programme actif';
+
+      const weeks = Array.from(new Set(state.program.map(p => Number(p.week || 1)))).sort((a, b) => a - b);
+      const dayOrder = (d) => { const idx = WEEK_DAYS.indexOf(d); return idx === -1 ? 99 : idx; };
+      const activeDays = Array.from(new Set(state.program.map(p => p.day))).sort((a, b) => dayOrder(a) - dayOrder(b));
+
+      const tableHtml = (weeks.length && activeDays.length) ? `
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-extrabold uppercase text-sky-300">📊 Aperçu du plan (${weeks.length} sem.)</div>
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left text-[10px]">
+              <thead class="bg-slate-900 text-slate-400 font-extrabold">
+                <tr>
+                  <th class="px-2 py-1.5">Sem.</th>
+                  ${activeDays.map(d => `<th class="px-2 py-1.5">${d.slice(0, 3)}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/80 text-slate-200">
+                ${weeks.map((wk, wIdx) => {
+                  const colCls = ['text-emerald-400', 'text-sky-400', 'text-violet-400', 'text-amber-400'][wIdx % 4];
+                  return `<tr>
+                    <td class="px-2 py-1.5 font-black ${colCls}">S${wk}</td>
+                    ${activeDays.map(d => {
+                      const items = state.program.filter(p => Number(p.week || 1) === wk && p.day === d);
+                      if (!items.length) return '<td class="px-2 py-1.5 text-slate-600">—</td>';
+                      return `<td class="px-2 py-1.5">${items.map(it => {
+                        const sm = SPORT_META[it.type] || SPORT_META.bike;
+                        return `<div>${sm.emoji} <strong>${it.duration}m</strong> ${it.title.length > 18 ? it.title.slice(0, 18) + '…' : it.title}</div>`;
+                      }).join('')}</td>`;
+                    }).join('')}
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ` : '<p class="text-[10px] text-slate-400 italic">Aucune séance dans le programme actuel.</p>';
+
+      const constraintsHtml = (guide.constraints && guide.constraints.length) ? `
+        <div class="space-y-1.5 rounded-xl p-2.5 bg-slate-900/90 border border-slate-800">
+          <div class="text-[10px] font-extrabold uppercase text-amber-400">🛡️ Points d'attention</div>
+          <ul class="list-disc list-inside text-slate-300 space-y-1 leading-snug">
+            ${guide.constraints.map(c => `<li>${c}</li>`).join('')}
+          </ul>
+        </div>
+      ` : '';
+
+      contentEl.innerHTML = `
+        <p class="text-slate-300 leading-relaxed">${guide.summary || ''}</p>
+        ${constraintsHtml}
+        ${tableHtml}
+        ${guide.tip ? `<p class="text-[10px] text-slate-400 italic">💡 ${guide.tip}</p>` : ''}
+      `;
     }
 
     function setCharView(view) {
@@ -2114,6 +2261,8 @@
       document.getElementById('modal-edit-prog').classList.add('hidden');
     });
 
+    document.getElementById('btn-toggle-guide').addEventListener('click', () => document.getElementById('plan-guide-panel').classList.toggle('hidden'));
+    document.getElementById('btn-close-guide').addEventListener('click', () => document.getElementById('plan-guide-panel').classList.add('hidden'));
     document.getElementById('btn-toggle-gen').addEventListener('click', () => document.getElementById('gen-panel').classList.toggle('hidden'));
     document.getElementById('btn-scroll-ai').addEventListener('click', () => {
       const aiCard = document.getElementById('ai-plan-card');
@@ -2137,8 +2286,19 @@
       };
       const seq = plans[effectiveGoal] || plans.balance;
       state.program = days.map((day, idx) => { const s = seq[idx % seq.length]; return { id: 'p-' + Date.now() + '-' + idx, week: 1, day, type: s.type, title: s.title, duration: Math.max(20, Math.round(s.dur * factor)), intensity: !allowIntensity ? 1.0 : s.inten, done: false, excused: false, details: '' }; });
+      state.programGuide = buildDynamicGuideFromProgram(state.program, {
+        source: 'auto',
+        method,
+        title: `Plan Auto (${method})`,
+        summary: `Programme généré automatiquement en méthode <strong>${method}</strong> pour un objectif <strong>${effectiveGoal}</strong> (ressenti : <strong>${feeling}</strong>).`,
+        constraints: [
+          allowIntensity ? 'Alternance endurance facile et séances de qualité selon la méthode choisie.' : 'Mode récupération : intensité volontairement réduite pour favoriser l’assimilation.',
+          `Focus renforcement musculaire : <strong>${strengthFocus}</strong>.`
+        ],
+        tip: 'Si tu es fatigué un jour de séance, utilise l’interrupteur En forme / Light (-40%) sur l’accueil.'
+      });
       document.getElementById('gen-panel').classList.add('hidden');
-      saveState(); render(); showToast(`Plan (${method}) généré sur ${days.length} jour(s) !`);
+      saveState(); render(); showToast(`Plan (${method}) généré sur ${days.length} jour(s) & guide mis à jour !`);
     });
 
     document.getElementById('btn-open-settings').addEventListener('click', () => {
@@ -2220,15 +2380,16 @@
       const sports = document.getElementById('ai-plan-sports').value.trim() || 'Vélo, Renfo, Course';
       const constraints = document.getElementById('ai-plan-constraints').value.trim() || 'Aucune contrainte particulière';
       const includeTests = document.getElementById('ai-plan-tests').checked;
-      const prompt = `Agis comme un coach sportif expérimenté (sciences de l'entraînement, modèle polarisé 80/20, surcharge progressive).\nGénère un plan multi-semaines détaillé pour FitQuest.\n${bossLine}\nObjectifs : ${goals}\nNiveau / forme actuelle : ${level}\nVolume hebdomadaire cible : ${volume}\nDurée du cycle : ${duration}\nFréquence : ${freq}\nJours d'entraînement : ${daysLine}\nSports : ${sports}\nMatériel & contraintes : ${constraints}\nTests de référence : ${includeTests ? 'Intègre des tests adaptés dans chaque sport (FTP, VMA, max tractions) pour calibrer les zones.' : 'Pas de test obligatoire.'}\nRéponds uniquement en JSON valide : [{"week":1,"day":"Mardi","title":"...","type":"renfo","duration":40,"intensity":1.0,"details":"Consignes détaillées de la séance"}]`;
+      const prompt = `Agis comme un coach sportif expérimenté (sciences de l'entraînement, modèle polarisé 80/20, surcharge progressive).\nGénère un plan multi-semaines détaillé pour FitQuest.\n${bossLine}\nObjectifs : ${goals}\nNiveau / forme actuelle : ${level}\nVolume hebdomadaire cible : ${volume}\nDurée du cycle : ${duration}\nFréquence : ${freq}\nJours d'entraînement : ${daysLine}\nSports : ${sports}\nMatériel & contraintes : ${constraints}\nTests de référence : ${includeTests ? 'Intègre des tests adaptés dans chaque sport (FTP, VMA, max tractions) pour calibrer les zones.' : 'Pas de test obligatoire.'}\nRéponds uniquement en JSON valide sous la forme : {"guide":{"title":"...","summary":"...","constraints":["..."],"tip":"..."},"sessions":[{"week":1,"day":"Mardi","title":"...","type":"renfo","duration":40,"intensity":1.0,"details":"Consignes détaillées"}]}`;
       const ta = document.createElement('textarea'); ta.value = prompt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
       showToast('Brief Coach IA copié !');
     });
     document.getElementById('btn-toggle-import-plan').addEventListener('click', () => document.getElementById('ai-import-panel').classList.toggle('hidden'));
     document.getElementById('btn-apply-ai-json').addEventListener('click', () => {
       try {
-        const items = JSON.parse(document.getElementById('ai-plan-json').value.trim());
-        if (!Array.isArray(items) || !items.length) throw new Error('Tableau JSON vide');
+        const parsed = JSON.parse(document.getElementById('ai-plan-json').value.trim());
+        const items = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.sessions) ? parsed.sessions : null);
+        if (!items || !items.length) throw new Error('JSON invalide (tableau ou {guide, sessions} attendu)');
         state.program = items.map((it, idx) => ({
           id: 'ai-' + Date.now() + '-' + idx,
           week: Math.max(1, Number(it.week || 1)),
@@ -2241,9 +2402,11 @@
           done: false,
           excused: false
         }));
+        const aiGuide = (!Array.isArray(parsed) && parsed.guide && typeof parsed.guide === 'object') ? parsed.guide : null;
+        state.programGuide = buildDynamicGuideFromProgram(state.program, Object.assign({ source: 'ia', title: 'Programme Coach IA' }, aiGuide || {}));
         document.getElementById('ai-import-panel').classList.add('hidden');
         document.getElementById('ai-plan-json').value = '';
-        saveState(); render(); showToast('Plan IA chargé !');
+        saveState(); render(); showToast('Plan IA & guide mis à jour !');
       } catch (err) { showToast('JSON invalide : ' + err.message); }
     });
 
